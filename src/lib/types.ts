@@ -15,6 +15,8 @@ export interface Profile {
   fear: Fear;
   /** Daily protein target in grams */
   proteinTarget: number;
+  /** Show only vegetarian foods and meals in the protein guide */
+  vegetarian?: boolean;
   createdAt: string;
 }
 

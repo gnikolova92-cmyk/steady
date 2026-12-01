@@ -10,6 +10,9 @@ It's a wellness tracker, not medical advice. Data stays on the device.
 | Onboarding (status, medication, weights, main worry) → "Keep Plan" → paywall | ✓ | |
 | 15-second daily check-in: weight, appetite, food noise, mood | ✓ | |
 | Protein counter (+10/20/30 g) with a target from your goal weight | ✓ | |
+| Protein guide: "fill my gap" suggestions, 32 foods with portions, one-tap logging, vegetarian filter | ✓ | |
+| Example protein day for your target | 1 example | new example any time |
+| Meal ideas with ingredients and steps (20) | 1 per meal type | all |
 | Streak, days off GLP-1, keep zone (±2.5% of goal) | ✓ | |
 | Keep-zone chart and history | last 7 days | 7 / 30 / 90 days, full history |
 | Early regain alert | teaser only | full explanation |
@@ -27,8 +30,9 @@ src/app/            routes (Expo Router)
   _layout.tsx       Stack with onboarding / app guards
   onboarding.tsx    5-step onboarding
   paywall.tsx       annual / monthly paywall (modal)
+  protein.tsx       protein guide: gap filler, foods, meal ideas (modal)
   (tabs)/           Today · Progress · Plan
-src/lib/            pure logic + tests (no React)
+src/lib/            pure logic + tests (no React); protein.ts = food data + meal ideas
 src/state/store.tsx local storage (AsyncStorage) + premium flag
 src/ui/             theme, components, keep-zone chart (react-native-svg)
 ```

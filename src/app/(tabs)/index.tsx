@@ -101,6 +101,11 @@ export default function Today() {
               </View>
             ))}
           </View>
+          <Button
+            label={todayCheckIn.protein >= profile.proteinTarget ? 'Protein ideas for tomorrow →' : `What to eat for ${profile.proteinTarget - todayCheckIn.protein} g more →`}
+            variant="ghost"
+            onPress={() => router.push('/protein')}
+          />
           {todayCheckIn.protein > 0 && <Button label="Undo 10 g" variant="ghost" onPress={() => addProtein(-10)} />}
         </Card>
       </ScrollView>
