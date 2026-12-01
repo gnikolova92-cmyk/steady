@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { today } from '@/lib/dates.ts';
+import { convertUnits, latestWeight, type AppData } from '@/lib/backup.ts';
 import { DEFAULT_REMINDERS, type ReminderSettings } from '@/lib/reminders.ts';
-import type { CheckIn, Profile, TaperStep } from '@/lib/types.ts';
+import type { CheckIn, Profile, TaperStep, WeightUnit } from '@/lib/types.ts';
 import type { WorkoutLogEntry } from '@/lib/workouts.ts';
 
 const KEY = 'steady:v1';
@@ -33,6 +34,10 @@ interface Store extends Persisted {
   setProfile: (p: Profile, openPaywall?: boolean) => void;
   updateProfile: (p: Partial<Profile>) => void;
   updateCheckIn: (date: string, patch: Partial<CheckIn>) => void;
+  deleteCheckIn: (date: string) => void;
+  setUnit: (unit: WeightUnit) => void;
+  /** Replaces all data with a restored backup; keeps the current subscription state. */
+  restore: (data: AppData) => void;
   addProtein: (grams: number) => void;
   addTaperStep: (s: Omit<TaperStep, 'id'>) => void;
   removeTaperStep: (id: string) => void;
@@ -43,6 +48,13 @@ interface Store extends Persisted {
 }
 
 const Ctx = createContext<Store | null>(null);
+
+/** profile.currentWeight always mirrors the most recent logged weight (after edits and deletes too). */
+function syncCurrentWeight(d: Persisted): Persisted {
+  const w = latestWeight(d.checkIns);
+  if (!d.profile || w == null || w === d.profile.currentWeight) return d;
+  return { ...d, profile: { ...d.profile, currentWeight: w } };
+}
 
 export function emptyCheckIn(date: string): CheckIn {
   return { date, weight: null, appetite: null, foodNoise: null, mood: null, protein: 0 };
@@ -93,15 +105,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update((d) => ({ ...d, profile }));
       },
       updateProfile: (p) => update((d) => (d.profile ? { ...d, profile: { ...d.profile, ...p } } : d)),
-      updateCheckIn: (day, patch) =>
+      updateCheckIn: (day, patch) => update((d) => syncCurrentWeight(patchDay(d, day, patch))),
+      deleteCheckIn: (day) =>
         update((d) => {
-          const next = patchDay(d, day, patch);
-          // Keep profile.currentWeight in sync with the latest logged weight.
-          if (patch.weight != null && next.profile && day === date) {
-            next.profile = { ...next.profile, currentWeight: patch.weight };
-          }
-          return next;
+          const checkIns = { ...d.checkIns };
+          delete checkIns[day];
+          return syncCurrentWeight({ ...d, checkIns });
         }),
+      setUnit: (unit) =>
+        update((d) => {
+          if (!d.profile) return d;
+          const converted = convertUnits(d.profile, d.checkIns, unit);
+          return { ...d, profile: converted.profile, checkIns: converted.checkIns };
+        }),
+      restore: (restored) => update((d) => ({ ...EMPTY, ...restored, premium: d.premium })),
       addProtein: (g) =>
         update((d) => {
           const cur = d.checkIns[date]?.protein ?? 0;

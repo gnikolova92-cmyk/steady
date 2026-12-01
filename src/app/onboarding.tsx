@@ -6,6 +6,7 @@ import { addDays, today } from '@/lib/dates.ts';
 import { keepZone, suggestedProtein } from '@/lib/insights.ts';
 import type { Fear, GlpStatus, Medication, WeightUnit } from '@/lib/types.ts';
 import { useStore } from '@/state/store';
+import { BackupCard } from '@/ui/BackupCard';
 import { Button, Card, Chip, H1, Muted, s } from '@/ui/components';
 import { C, PAD } from '@/ui/theme';
 
@@ -47,6 +48,7 @@ export default function Onboarding() {
   const [current, setCurrent] = useState('');
   const [goal, setGoal] = useState('');
   const [fear, setFear] = useState<Fear | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
   const num = (t: string) => {
     const n = parseFloat(t.replace(',', '.'));
@@ -111,6 +113,12 @@ export default function Onboarding() {
                 </>
               )}
             </>
+          )}
+
+          {step === 0 && (
+            <View style={{ marginTop: 8, gap: 8 }}>
+              {restoring ? <BackupCard restoreOnly /> : <Button label="New phone? Restore from a backup" variant="ghost" onPress={() => setRestoring(true)} />}
+            </View>
           )}
 
           {step === 1 && (

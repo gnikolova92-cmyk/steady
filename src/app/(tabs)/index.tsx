@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { today } from '@/lib/dates.ts';
@@ -46,7 +46,12 @@ export default function Today() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: PAD, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <H1>Today</H1>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <H1>Today</H1>
+          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={12}>
+            <Text style={{ fontSize: 24, color: C.muted }}>⚙︎</Text>
+          </Pressable>
+        </View>
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Stat value={`${streak}🔥`} label="day streak" />

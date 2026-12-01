@@ -138,6 +138,7 @@ export const s = StyleSheet.create({
   dotOn: { backgroundColor: C.brand, borderColor: C.brand },
   dotText: { fontSize: 16, fontWeight: '600', color: C.ink },
   input: {
+    minWidth: 0,
     borderWidth: 1,
     borderColor: C.line,
     borderRadius: 12,

@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { parseISODate, today } from '@/lib/dates.ts';
 import { weeklyPlan } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Locked, Muted, s } from '@/ui/components';
-import { ReminderSettings } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
 export default function Plan() {
@@ -15,7 +14,6 @@ export default function Plan() {
   const { profile, checkInList, premium, taper } = store;
   const [dose, setDose] = useState('');
   const [note, setNote] = useState('');
-  const [confirmReset, setConfirmReset] = useState(false);
   if (!profile) return null;
 
   const plan = weeklyPlan(profile, checkInList, today());
@@ -25,20 +23,6 @@ export default function Plan() {
     store.addTaperStep({ date: today(), dose: dose.trim(), note: note.trim() });
     setDose('');
     setNote('');
-  }
-
-  function reset() {
-    const go = () => store.resetAll();
-    if (Platform.OS === 'web') {
-      // Browser confirm() is unreliable in embedded previews; confirm in the page instead.
-      if (confirmReset) go();
-      else setConfirmReset(true);
-    } else {
-      Alert.alert('Delete all data?', 'This removes everything stored on this device.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: go },
-      ]);
-    }
   }
 
   return (
@@ -89,19 +73,13 @@ export default function Plan() {
           <Button label={premium ? 'Open doctor report' : '🔒 Doctor report with Steady+'} onPress={() => router.push(premium ? '/report' : '/paywall')} />
         </Card>
 
-        <Card style={{ gap: 12 }}>
-          <H2>Reminders</H2>
-          <ReminderSettings />
-        </Card>
 
         <Card style={{ gap: 8 }}>
           <H2>Settings</H2>
           <Muted>
-            Plan: {premium ? 'Steady+' : 'Free'} · Protein target {profile.proteinTarget} g
+            {premium ? 'Steady+' : 'Free'} · goal {profile.goalWeight} {profile.unit} · {profile.proteinTarget} g protein
           </Muted>
-          {premium && <Button label="Turn off Steady+ (dev)" variant="ghost" onPress={() => store.setPremium(false)} />}
-          <Button label={confirmReset ? 'Tap again to delete everything' : 'Delete all data'} variant="ghost" onPress={reset} />
-          <Muted style={{ fontSize: 12 }}>Steady is a wellness tracker, not medical advice. Your data stays on this device.</Muted>
+          <Button label="Goals, reminders & backup →" variant="ghost" onPress={() => router.push('/settings')} />
         </Card>
       </ScrollView>
     </SafeAreaView>

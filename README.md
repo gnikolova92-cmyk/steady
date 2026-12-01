@@ -22,6 +22,9 @@ It's a wellness tracker, not medical advice. Data stays on the device.
 | Doctor report: PDF with weekly averages, chart, and before/after each dose change; share via iOS share sheet | | ✓ |
 | Strength workouts: 12 home exercises with animated stick figures, easier/harder options, guided player (reps, timers, rests, rounds) | 2 routines | all 8 routines |
 | Weekly strength goal (Mon–Sun) on Today and the Move tab; sessions counted in the doctor report | ✓ | |
+| Edit or fill in past days (weight, ratings, protein), clear a day | last 7 days | full history |
+| Settings: goal and start weight, kg/lb (converts all history), protein target, GLP-1 status/medication/last dose, vegetarian, strength level, reminders | ✓ | |
+| Backup: save to Files/iCloud/email via share sheet, restore with preview (also from onboarding on a new phone) | ✓ | |
 | Reminders: daily check-in (choose time), Monday plan, 8 pm nudge only on days without a check-in | ✓ | |
 
 **Alert rule (v1):** the 7-day average weight is at least 1% above the top of the keep zone, **or** appetite is 4 or higher for 3+ days in a row.
@@ -37,6 +40,8 @@ src/app/            routes (Expo Router)
   protein.tsx       protein guide: gap filler, foods, meal ideas (modal)
   report.tsx        doctor report preview + PDF export (modal)
   workout.tsx       guided workout player (full-screen)
+  day.tsx           edit / fill in a day (modal)
+  settings.tsx      settings, backup, delete (modal)
   (tabs)/           Today · Progress · Move · Plan
 src/lib/            pure logic + tests (no React); protein.ts = food data + meal ideas
 src/state/store.tsx local storage (AsyncStorage) + premium flag + reminder settings
@@ -58,5 +63,5 @@ npx expo lint
 1. **RevenueCat**: replace the local `premium` flag (`src/state/store.tsx`, `src/app/paywall.tsx`) with real purchases and restore. This needs a development build (`npx eas-cli@latest build --profile development`).
 2. **Workout extras**: sound/haptic cue at the end of rests and holds, keep screen awake during a workout.
 3. **Apple HealthKit sync** for weight, steps and sleep.
-4. **Edit past days and settings**, backup/export.
+4. **Automatic iCloud backup** (today backups are manual).
 5. App icon and splash screen, App Store screenshots, privacy label ("Data Not Collected").

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addDays, parseISODate, today } from '@/lib/dates.ts';
@@ -25,6 +25,10 @@ export default function Progress() {
   const history = checkInList.filter((c) => isLogged(c) && c.date >= historyStart).reverse();
   const hiddenOlder = !premium && checkInList.some((c) => isLogged(c) && c.date < historyStart);
   const lost = profile.startWeight - profile.currentWeight;
+  const logged = new Set(checkInList.filter(isLogged).map((c) => c.date));
+  // Unlogged days in the editable window (last 7 days), newest first.
+  const missing = Array.from({ length: FREE_DAYS }, (_, i) => addDays(date, -i)).filter((d) => !logged.has(d) && d !== date && d >= profile.createdAt);
+  const openDay = (d: string) => router.push({ pathname: '/day', params: { date: d } });
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
@@ -66,19 +70,32 @@ export default function Progress() {
 
         <H2>History</H2>
         {history.length === 0 && <Muted>No check-ins yet.</Muted>}
+        {missing.length > 0 && (
+          <View style={{ gap: 6 }}>
+            <Muted style={{ fontSize: 14 }}>Missed a day? Tap to fill it in:</Muted>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {missing.map((d) => (
+                <Chip key={d} label={parseISODate(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })} selected={false} onPress={() => openDay(d)} />
+              ))}
+            </View>
+          </View>
+        )}
         {history.map((c) => (
-          <Card key={c.date} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }}>
-            <Text style={s.label}>{parseISODate(c.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
-            <Text style={{ color: C.muted }}>
-              {[
-                c.weight != null && `${c.weight} ${profile.unit}`,
-                c.protein > 0 && `${c.protein} g`,
-                c.foodNoise != null && `noise ${c.foodNoise}`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Text>
-          </Card>
+          <Pressable key={c.date} accessibilityRole="button" accessibilityHint="Edit this day" onPress={() => openDay(c.date)}>
+            <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, gap: 8 }}>
+              <Text style={s.label}>{parseISODate(c.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
+              <Text style={{ color: C.muted, flex: 1, textAlign: 'right' }}>
+                {[
+                  c.weight != null && `${c.weight} ${profile.unit}`,
+                  c.protein > 0 && `${c.protein} g`,
+                  c.foodNoise != null && `noise ${c.foodNoise}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+              <Text style={{ color: C.muted }}>›</Text>
+            </Card>
+          </Pressable>
         ))}
         {hiddenOlder && <Locked title="Full history" body="Free shows the last 7 days. Steady+ keeps everything, with 30- and 90-day trends." onUnlock={() => router.push('/paywall')} />}
       </ScrollView>
