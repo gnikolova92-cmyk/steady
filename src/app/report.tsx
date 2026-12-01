@@ -17,12 +17,12 @@ const n = (v: number | null, suffix = '') => (v == null ? '—' : `${v}${suffix}
 const canExport = Platform.OS === 'ios' || Platform.OS === 'android';
 
 export default function DoctorReport() {
-  const { profile, checkInList, taper, premium, workoutLog } = useStore();
+  const { profile, checkInList, taper, premium, workoutLog, health } = useStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const report = useMemo(
-    () => (profile ? buildReport(profile, checkInList, taper, today(), 12, workoutLog.map((w) => w.date)) : null),
-    [profile, checkInList, taper, workoutLog],
+    () => (profile ? buildReport(profile, checkInList, taper, today(), 12, workoutLog.map((w) => w.date), health) : null),
+    [profile, checkInList, taper, workoutLog, health],
   );
   if (!profile || !report) return null;
 
@@ -81,6 +81,8 @@ export default function DoctorReport() {
               <Row k="Latest" v={`${report.latestWeight} ${u} (${report.totalChange > 0 ? '+' : ''}${report.totalChange} ${u})`} />
               <Row k="Keep zone" v={`${report.keepZone.low}–${report.keepZone.high} ${u}`} />
               <Row k="Strength" v={`${report.strengthSessions} sessions`} />
+              {report.avgSteps != null && <Row k="Steps" v={`${report.avgSteps.toLocaleString()} a day`} />}
+              {report.avgSleepHours != null && <Row k="Sleep" v={`${report.avgSleepHours} h a night`} />}
             </Card>
 
             <View style={{ flexDirection: 'row', gap: 8 }}>

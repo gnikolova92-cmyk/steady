@@ -4,6 +4,7 @@
  */
 import type { CheckIn, Medication, Profile, TaperStep } from './types.ts';
 import { addDays, daysBetween } from './dates.ts';
+import { healthAverages, type HealthDay } from './health.ts';
 import { daysOffGlp, keepZone, round1 } from './insights.ts';
 
 export const MEDICATION_LABEL: Record<Medication, string> = {
@@ -57,6 +58,9 @@ export interface Report {
   proteinDaysLogged: number;
   /** Strength workouts completed in the period */
   strengthSessions: number;
+  /** From Apple Health, when connected */
+  avgSteps: number | null;
+  avgSleepHours: number | null;
   weeks: WeekRow[];
   taper: TaperRow[];
 }
@@ -90,6 +94,7 @@ export function buildReport(
   today: string,
   weeks = 12,
   workoutDates: string[] = [],
+  health: Record<string, HealthDay> = {},
 ): Report {
   const sorted = [...checkIns].sort((a, b) => a.date.localeCompare(b.date));
   const earliest = sorted[0]?.date ?? today;
@@ -151,6 +156,8 @@ export function buildReport(
     proteinDaysHit: proteinLogged.filter((c) => c.protein >= profile.proteinTarget).length,
     proteinDaysLogged: proteinLogged.length,
     strengthSessions: workoutDates.filter((d) => d >= from && d <= today).length,
+    avgSteps: healthAverages(health, from, today).steps,
+    avgSleepHours: healthAverages(health, from, today).sleepHours,
     weeks: rows,
     taper: taperRows,
   };

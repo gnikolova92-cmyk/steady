@@ -8,7 +8,8 @@
     "scheme": "steady",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.steady.glp1"
     },
     "android": {
       "adaptiveIcon": {
@@ -38,7 +39,15 @@
           "imageWidth": 76
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Steady reads your weight, steps and sleep from Apple Health to fill in your check-ins and show how sleep and activity affect your appetite.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

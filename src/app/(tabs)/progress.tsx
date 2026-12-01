@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addDays, parseISODate, today } from '@/lib/dates.ts';
+import { healthAverages, sleepAppetiteInsight } from '@/lib/health.ts';
 import { isLogged, proteinNoiseInsight, sevenDayAverage } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
 import { Card, Chip, H1, H2, Locked, Muted, s } from '@/ui/components';
@@ -13,14 +14,16 @@ import { C, PAD } from '@/ui/theme';
 const FREE_DAYS = 7;
 
 export default function Progress() {
-  const { profile, checkInList, premium } = useStore();
+  const { profile, checkInList, premium, health } = useStore();
   const [range, setRange] = useState<7 | 30 | 90>(7);
   if (!profile) return null;
 
   const date = today();
   const days = premium ? range : FREE_DAYS;
   const avg = sevenDayAverage(checkInList, date);
-  const insight = proteinNoiseInsight(profile, checkInList);
+  const insight = proteinNoiseInsight(profile, checkInList) ?? sleepAppetiteInsight(checkInList, health);
+  const week = healthAverages(health, addDays(date, -6), date);
+  const hasHealth = week.steps != null || week.sleepHours != null;
   const historyStart = addDays(date, -(days - 1));
   const history = checkInList.filter((c) => isLogged(c) && c.date >= historyStart).reverse();
   const hiddenOlder = !premium && checkInList.some((c) => isLogged(c) && c.date < historyStart);
@@ -66,6 +69,23 @@ export default function Progress() {
           </Card>
         ) : (
           <Locked title="Personal insights" body="See what actually drives your food noise and cravings — from your own data." onUnlock={() => router.push('/paywall')} />
+        )}
+
+        {hasHealth && (
+          <Card style={{ gap: 8 }}>
+            <H2>Steps & sleep</H2>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>{week.steps != null ? week.steps.toLocaleString() : '—'}</Text>
+                <Muted style={{ fontSize: 13 }}>steps a day (7-day avg)</Muted>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>{week.sleepHours != null ? `${week.sleepHours} h` : '—'}</Text>
+                <Muted style={{ fontSize: 13 }}>sleep a night (7-day avg)</Muted>
+              </View>
+            </View>
+            <Muted style={{ fontSize: 12 }}>From Apple Health</Muted>
+          </Card>
         )}
 
         <H2>History</H2>

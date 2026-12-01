@@ -25,6 +25,7 @@ It's a wellness tracker, not medical advice. Data stays on the device.
 | Edit or fill in past days (weight, ratings, protein), clear a day | last 7 days | full history |
 | Settings: goal and start weight, kg/lb (converts all history), protein target, GLP-1 status/medication/last dose, vegetarian, strength level, reminders | ✓ | |
 | Backup: save to Files/iCloud/email via share sheet, restore with preview (also from onboarding on a new phone) | ✓ | |
+| Apple Health (iPhone): import weigh-ins (never overwrites typed weights), daily steps and sleep; steps & sleep card, sleep/appetite insight, averages in the doctor report | ✓ | |
 | Reminders: daily check-in (choose time), Monday plan, 8 pm nudge only on days without a check-in | ✓ | |
 
 **Alert rule (v1):** the 7-day average weight is at least 1% above the top of the keep zone, **or** appetite is 4 or higher for 3+ days in a row.
@@ -53,15 +54,33 @@ src/ui/             theme, components, keep-zone chart (react-native-svg)
 
 ```bash
 npm install
-npx expo start        # press i for the iOS simulator, or scan with Expo Go
 npm test              # logic tests (node --test)
 npm run typecheck
 npx expo lint
 ```
 
+**Web preview / quick UI check:** `npx expo start --web`. Apple Health, notifications and PDF export don't run on the web.
+
+**On an iPhone (needs a free Expo account and an Apple Developer account):** the app uses Apple Health, which Expo Go can't load, so install a development build once:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --profile development --platform ios
+```
+
+Install the build from the link EAS gives you, then start the dev server and open the app:
+
+```bash
+npx expo start --dev-client
+```
+
+Expo Go still opens the app, but with Apple Health switched off (the Settings card explains why).
+
+The iOS bundle identifier is a placeholder (`com.steady.glp1` in `app.json`) — change it to your own reverse-domain ID before the first build.
+
 ## Next steps
 1. **RevenueCat**: replace the local `premium` flag (`src/state/store.tsx`, `src/app/paywall.tsx`) with real purchases and restore. This needs a development build (`npx eas-cli@latest build --profile development`).
 2. **Workout extras**: sound/haptic cue at the end of rests and holds, keep screen awake during a workout.
-3. **Apple HealthKit sync** for weight, steps and sleep.
+3. **Apple Health extras**: write Steady weigh-ins back to Health; Health Connect on Android.
 4. **Automatic iCloud backup** (today backups are manual).
 5. App icon and splash screen, App Store screenshots, privacy label ("Data Not Collected").

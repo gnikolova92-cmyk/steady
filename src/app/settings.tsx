@@ -12,6 +12,7 @@ import { LEVEL_LABEL, type Level } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, Chip, H1, H2, Muted, s } from '@/ui/components';
 import { BackupCard } from '@/ui/BackupCard';
+import { HealthCard } from '@/ui/HealthCard';
 import { ReminderSettings } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
@@ -79,6 +80,8 @@ export default function Settings() {
           <H2>Reminders</H2>
           <ReminderSettings />
         </Card>
+
+        <HealthCard />
 
         <BackupCard />
 

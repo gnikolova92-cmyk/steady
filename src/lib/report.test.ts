@@ -90,6 +90,15 @@ test('strength sessions are counted inside the period only', () => {
   assert.ok(reportHtml(r).includes('strength sessions in 4 weeks'));
 });
 
+test('Apple Health averages appear when present', () => {
+  const health = { [addDays(TODAY, -1)]: { steps: 8000, sleepHours: 7 }, [addDays(TODAY, -2)]: { steps: 6000 } };
+  const r = buildReport(profile, data, [], TODAY, 12, [], health);
+  assert.equal(r.avgSteps, 7000);
+  assert.equal(r.avgSleepHours, 7);
+  assert.ok(reportHtml(r).includes('7,000 steps/day · 7 h sleep/night'));
+  assert.ok(!reportHtml(buildReport(profile, data, [], TODAY)).includes('Apple Health'));
+});
+
 test('report works with no data', () => {
   const r = buildReport(profile, [], [], TODAY);
   assert.equal(r.weeks.length, 0);

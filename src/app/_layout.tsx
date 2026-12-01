@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { HealthAutoSync } from '@/state/HealthAutoSync';
 import { ReminderSync } from '@/state/ReminderSync';
 import { StoreProvider, useStore } from '@/state/store';
 import { C } from '@/ui/theme';
@@ -42,6 +43,7 @@ export default function RootLayout() {
     <StoreProvider>
       <StatusBar style="dark" />
       <ReminderSync />
+      <HealthAutoSync />
       <RootStack />
     </StoreProvider>
   );

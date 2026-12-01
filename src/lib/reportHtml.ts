@@ -98,6 +98,7 @@ export function reportHtml(r: Report): string {
     <tr><th>Weight before GLP-1</th><td>${r.startWeight} ${u}</td></tr>
     <tr><th>Latest weight</th><td>${r.latestWeight} ${u} (${r.totalChange > 0 ? '+' : ''}${r.totalChange} ${u} since start)</td></tr>
     <tr><th>Goal / keep zone</th><td>${r.goalWeight} ${u} · keep zone ${r.keepZone.low}–${r.keepZone.high} ${u}</td></tr>
+    ${r.avgSteps != null || r.avgSleepHours != null ? `<tr><th>Activity (Apple Health)</th><td>${r.avgSteps != null ? `${r.avgSteps.toLocaleString('en-US')} steps/day` : ''}${r.avgSteps != null && r.avgSleepHours != null ? ' · ' : ''}${r.avgSleepHours != null ? `${r.avgSleepHours} h sleep/night` : ''} (average)</td></tr>` : ''}
   </table>
   <div class="grid">
     <div class="tile"><b>${n(r.inZonePct, '%')}</b><span>of ${r.weighIns} weigh-ins inside keep zone</span></div>
