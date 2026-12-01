@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { today } from '@/lib/dates.ts';
 import { DEFAULT_REMINDERS, type ReminderSettings } from '@/lib/reminders.ts';
 import type { CheckIn, Profile, TaperStep } from '@/lib/types.ts';
+import type { WorkoutLogEntry } from '@/lib/workouts.ts';
 
 const KEY = 'steady:v1';
 
@@ -17,9 +18,10 @@ interface Persisted {
    */
   premium: boolean;
   reminders: ReminderSettings;
+  workoutLog: WorkoutLogEntry[];
 }
 
-const EMPTY: Persisted = { profile: null, checkIns: {}, taper: [], premium: false, reminders: DEFAULT_REMINDERS };
+const EMPTY: Persisted = { profile: null, checkIns: {}, taper: [], premium: false, reminders: DEFAULT_REMINDERS, workoutLog: [] };
 
 interface Store extends Persisted {
   ready: boolean;
@@ -36,6 +38,7 @@ interface Store extends Persisted {
   removeTaperStep: (id: string) => void;
   setPremium: (v: boolean) => void;
   setReminders: (patch: Partial<ReminderSettings>) => void;
+  logWorkout: (routineId: string) => void;
   resetAll: () => void;
 }
 
@@ -112,6 +115,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       removeTaperStep: (id) => update((d) => ({ ...d, taper: d.taper.filter((t) => t.id !== id) })),
       setPremium: (premium) => update((d) => ({ ...d, premium })),
       setReminders: (patch) => update((d) => ({ ...d, reminders: { ...d.reminders, ...patch } })),
+      logWorkout: (routineId) =>
+        update((d) => ({ ...d, workoutLog: [...d.workoutLog, { id: `${Date.now()}`, date, routineId }] })),
       resetAll: () => update(() => EMPTY),
     };
   }, [data, ready, paywallPending, update]);

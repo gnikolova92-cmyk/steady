@@ -4,14 +4,15 @@ import { ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { today } from '@/lib/dates.ts';
-import { checkInStreak, daysOffGlp, keepZone, regainAlert } from '@/lib/insights.ts';
+import { checkInStreak, daysOffGlp, keepZone, regainAlert, weeklyPlan } from '@/lib/insights.ts';
+import { nextRoutine, routineMinutes, sessionsThisWeek } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Muted, Scale, s } from '@/ui/components';
 import { DeniedNote, useReminderToggle } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
 export default function Today() {
-  const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending } = useStore();
+  const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending, workoutLog } = useStore();
   const date = today();
   const { reminders, apply: applyReminders, denied } = useReminderToggle();
 
@@ -32,6 +33,9 @@ export default function Today() {
   const alert = regainAlert(profile, checkInList, date);
   const zone = keepZone(profile.goalWeight);
   const proteinPct = Math.min(1, todayCheckIn.protein / profile.proteinTarget);
+  const strengthTarget = premium ? weeklyPlan(profile, checkInList, date).strengthSessions : 2;
+  const strengthDone = sessionsThisWeek(workoutLog, date).length;
+  const nextUp = nextRoutine(workoutLog, profile.strengthLevel ?? 1, premium);
 
   function saveWeight() {
     const n = parseFloat(weight.replace(',', '.'));
@@ -119,6 +123,24 @@ export default function Today() {
             onPress={() => router.push('/protein')}
           />
           {todayCheckIn.protein > 0 && <Button label="Undo 10 g" variant="ghost" onPress={() => addProtein(-10)} />}
+        </Card>
+
+        <Card style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <H2>Strength</H2>
+            <Text style={s.label}>
+              {strengthDone} of {strengthTarget} this week{strengthDone >= strengthTarget ? ' ✓' : ''}
+            </Text>
+          </View>
+          {strengthDone < strengthTarget ? (
+            <Button
+              label={`Start ${nextUp.name} · ${routineMinutes(nextUp)} min`}
+              variant="ghost"
+              onPress={() => router.push({ pathname: '/workout', params: { id: nextUp.id } })}
+            />
+          ) : (
+            <Muted>Weekly goal done. Extra sessions are a bonus, not a must.</Muted>
+          )}
         </Card>
       </ScrollView>
     </SafeAreaView>

@@ -17,6 +17,8 @@ export interface Profile {
   proteinTarget: number;
   /** Show only vegetarian foods and meals in the protein guide */
   vegetarian?: boolean;
+  /** Strength workout level: 1 beginner, 2 regular, 3 strong */
+  strengthLevel?: 1 | 2 | 3;
   createdAt: string;
 }
 

@@ -84,6 +84,12 @@ test('html escapes user text and includes key figures', () => {
   assert.ok(!html.includes('<b>2.5'));
 });
 
+test('strength sessions are counted inside the period only', () => {
+  const r = buildReport(profile, data, [], TODAY, 12, [addDays(TODAY, -2), addDays(TODAY, -10), addDays(TODAY, -200)]);
+  assert.equal(r.strengthSessions, 2);
+  assert.ok(reportHtml(r).includes('strength sessions in 4 weeks'));
+});
+
 test('report works with no data', () => {
   const r = buildReport(profile, [], [], TODAY);
   assert.equal(r.weeks.length, 0);

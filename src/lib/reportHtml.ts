@@ -102,7 +102,7 @@ export function reportHtml(r: Report): string {
   <div class="grid">
     <div class="tile"><b>${n(r.inZonePct, '%')}</b><span>of ${r.weighIns} weigh-ins inside keep zone</span></div>
     <div class="tile"><b>${r.proteinDaysHit} / ${r.proteinDaysLogged}</b><span>logged days at protein target (${r.proteinTarget} g)</span></div>
-    <div class="tile"><b>${r.weeks.length}</b><span>weeks with check-ins</span></div>
+    <div class="tile"><b>${r.strengthSessions}</b><span>strength sessions in ${r.weeks.length} weeks</span></div>
   </div>
 
   <h2>Weekly averages</h2>

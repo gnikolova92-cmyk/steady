@@ -55,6 +55,8 @@ export interface Report {
   proteinTarget: number;
   proteinDaysHit: number;
   proteinDaysLogged: number;
+  /** Strength workouts completed in the period */
+  strengthSessions: number;
   weeks: WeekRow[];
   taper: TaperRow[];
 }
@@ -87,6 +89,7 @@ export function buildReport(
   taper: TaperStep[],
   today: string,
   weeks = 12,
+  workoutDates: string[] = [],
 ): Report {
   const sorted = [...checkIns].sort((a, b) => a.date.localeCompare(b.date));
   const earliest = sorted[0]?.date ?? today;
@@ -147,6 +150,7 @@ export function buildReport(
     proteinTarget: profile.proteinTarget,
     proteinDaysHit: proteinLogged.filter((c) => c.protein >= profile.proteinTarget).length,
     proteinDaysLogged: proteinLogged.length,
+    strengthSessions: workoutDates.filter((d) => d >= from && d <= today).length,
     weeks: rows,
     taper: taperRows,
   };

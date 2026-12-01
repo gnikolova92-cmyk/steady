@@ -52,6 +52,7 @@ export default function Plan() {
             <Row icon="🎯" text={plan.focus} />
             <Row icon="🥩" text={`${plan.proteinTarget} g protein a day`} />
             <Row icon="🏋️" text={`${plan.strengthSessions} strength sessions (20 min each)`} />
+            <Button label="Start a workout →" variant="ghost" onPress={() => router.push('/move')} />
           </Card>
         ) : (
           <Locked title="Weekly Keep Plan" body="A protein target, strength sessions and one habit focus — adjusted every Monday to your trend." onUnlock={() => router.push('/paywall')} />

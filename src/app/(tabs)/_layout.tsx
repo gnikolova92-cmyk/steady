@@ -20,6 +20,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('◉') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('📈') }} />
+      <Tabs.Screen name="move" options={{ title: 'Move', tabBarIcon: icon('💪') }} />
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: icon('☰') }} />
     </Tabs>
   );
