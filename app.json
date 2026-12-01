@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "steady-ref",
-    "slug": "steady-ref",
+    "name": "Steady",
+    "slug": "steady",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "steadyref",
-    "userInterfaceStyle": "automatic",
+    "scheme": "steady",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#2F6B57",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

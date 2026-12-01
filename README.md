@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+# Steady: GLP-1 Maintenance
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An iOS-first Expo app for people tapering off or stopping GLP-1 medication who want to keep the weight off.
+It's a wellness tracker, not medical advice. Data stays on the device.
 
-## Get started
+## What's built (MVP v0.1)
 
-1. Install dependencies
+| Area | Free | Steady+ |
+|---|---|---|
+| Onboarding (status, medication, weights, main worry) → "Keep Plan" → paywall | ✓ | |
+| 15-second daily check-in: weight, appetite, food noise, mood | ✓ | |
+| Protein counter (+10/20/30 g) with a target from your goal weight | ✓ | |
+| Streak, days off GLP-1, keep zone (±2.5% of goal) | ✓ | |
+| Keep-zone chart and history | last 7 days | 7 / 30 / 90 days, full history |
+| Early regain alert | teaser only | full explanation |
+| Personal insight (protein vs food noise) | | ✓ |
+| Weekly Keep Plan (protein, strength sessions, one focus) | | ✓ |
+| Taper log (dose steps the user enters) | | ✓ |
 
-   ```bash
-   npm install
-   ```
+**Alert rule (v1):** the 7-day average weight is at least 1% above the top of the keep zone, **or** appetite is 4 or higher for 3+ days in a row.
+The logic is in `src/lib/insights.ts` and is unit-tested.
 
-2. Start the app
+## Layout
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/app/            routes (Expo Router)
+  _layout.tsx       Stack with onboarding / app guards
+  onboarding.tsx    5-step onboarding
+  paywall.tsx       annual / monthly paywall (modal)
+  (tabs)/           Today · Progress · Plan
+src/lib/            pure logic + tests (no React)
+src/state/store.tsx local storage (AsyncStorage) + premium flag
+src/ui/             theme, components, keep-zone chart (react-native-svg)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Run
 
-### Other setup steps
+```bash
+npm install
+npx expo start        # press i for the iOS simulator, or scan with Expo Go
+npm test              # logic tests (node --test)
+npm run typecheck
+npx expo lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Next steps
+1. **RevenueCat**: replace the local `premium` flag (`src/state/store.tsx`, `src/app/paywall.tsx`) with real purchases and restore. This needs a development build (`npx eas-cli@latest build --profile development`).
+2. **Doctor report PDF**: use `expo-print` with the taper log, weight trend and appetite around each dose step.
+3. **Apple HealthKit sync** for weight, steps and sleep.
+4. **Monday reminder notification** for the weekly plan, plus a daily check-in reminder (`expo-notifications`).
+5. App icon and splash screen, App Store screenshots, privacy label ("Data Not Collected").

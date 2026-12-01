@@ -1,0 +1,150 @@
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { C, PAD, R } from './theme';
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[s.card, style]}>{children}</View>;
+}
+
+export function H1({ children }: { children: ReactNode }) {
+  return <Text style={s.h1}>{children}</Text>;
+}
+
+export function H2({ children }: { children: ReactNode }) {
+  return <Text style={s.h2}>{children}</Text>;
+}
+
+export function Muted({ children, style }: { children: ReactNode; style?: object }) {
+  return <Text style={[s.muted, style]}>{children}</Text>;
+}
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'ghost';
+  disabled?: boolean;
+}) {
+  const primary = variant === 'primary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        s.btn,
+        primary ? s.btnPrimary : s.btnGhost,
+        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 },
+      ]}>
+      <Text style={[s.btnText, !primary && { color: C.brand }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[s.chip, selected && s.chipOn]}>
+      <Text style={[s.chipText, selected && { color: '#fff' }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** 1–5 rating row with labelled ends. */
+export function Scale({
+  label,
+  value,
+  onChange,
+  low,
+  high,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (v: number) => void;
+  low: string;
+  high: string;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={s.label}>{label}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Pressable
+            key={n}
+            accessibilityRole="button"
+            accessibilityLabel={`${label} ${n}`}
+            onPress={() => onChange(n)}
+            style={[s.dot, value === n && s.dotOn]}>
+            <Text style={[s.dotText, value === n && { color: '#fff' }]}>{n}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Muted style={{ fontSize: 12 }}>{low}</Muted>
+        <Muted style={{ fontSize: 12 }}>{high}</Muted>
+      </View>
+    </View>
+  );
+}
+
+export function Locked({ title, body, onUnlock }: { title: string; body: string; onUnlock: () => void }) {
+  return (
+    <Card style={{ backgroundColor: C.brandSoft, gap: 8 }}>
+      <Text style={s.h2}>🔒 {title}</Text>
+      <Muted>{body}</Muted>
+      <Button label="Unlock with Steady+" onPress={onUnlock} />
+    </Card>
+  );
+}
+
+export const s = StyleSheet.create({
+  card: { backgroundColor: C.card, borderRadius: R, padding: PAD, borderWidth: 1, borderColor: C.line },
+  h1: { fontSize: 28, fontWeight: '700', color: C.ink, letterSpacing: -0.5 },
+  h2: { fontSize: 18, fontWeight: '700', color: C.ink },
+  muted: { fontSize: 15, color: C.muted, lineHeight: 21 },
+  label: { fontSize: 15, fontWeight: '600', color: C.ink },
+  btn: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 20, alignItems: 'center' },
+  btnPrimary: { backgroundColor: C.brand },
+  btnGhost: { backgroundColor: 'transparent' },
+  btnText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  chip: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+    backgroundColor: C.card,
+  },
+  chipOn: { backgroundColor: C.brand, borderColor: C.brand },
+  chipText: { fontSize: 16, color: C.ink, fontWeight: '500' },
+  dot: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.card,
+  },
+  dotOn: { backgroundColor: C.brand, borderColor: C.brand },
+  dotText: { fontSize: 16, fontWeight: '600', color: C.ink },
+  input: {
+    borderWidth: 1,
+    borderColor: C.line,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 18,
+    backgroundColor: C.card,
+    color: C.ink,
+  },
+});

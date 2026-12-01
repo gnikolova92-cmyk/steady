@@ -1,0 +1,37 @@
+export type GlpStatus = 'on' | 'tapering' | 'stopped';
+export type Fear = 'regain' | 'food_noise' | 'muscle' | 'cravings';
+export type Medication = 'semaglutide' | 'tirzepatide' | 'liraglutide' | 'oral' | 'other';
+export type WeightUnit = 'kg' | 'lb';
+
+export interface Profile {
+  status: GlpStatus;
+  medication: Medication;
+  /** ISO date (YYYY-MM-DD) of the last dose, if stopped */
+  lastDoseDate: string | null;
+  startWeight: number;
+  currentWeight: number;
+  goalWeight: number;
+  unit: WeightUnit;
+  fear: Fear;
+  /** Daily protein target in grams */
+  proteinTarget: number;
+  createdAt: string;
+}
+
+/** One check-in per calendar day (YYYY-MM-DD). Scales are 1 (low) – 5 (high). */
+export interface CheckIn {
+  date: string;
+  weight: number | null;
+  appetite: number | null;
+  foodNoise: number | null;
+  mood: number | null;
+  protein: number;
+}
+
+/** A user-logged dose step. The app never prescribes doses. */
+export interface TaperStep {
+  id: string;
+  date: string;
+  dose: string;
+  note: string;
+}
