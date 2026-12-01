@@ -7,11 +7,13 @@ import { today } from '@/lib/dates.ts';
 import { checkInStreak, daysOffGlp, keepZone, regainAlert } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Muted, Scale, s } from '@/ui/components';
+import { DeniedNote, useReminderToggle } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
 export default function Today() {
   const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending } = useStore();
   const date = today();
+  const { reminders, apply: applyReminders, denied } = useReminderToggle();
 
   useEffect(() => {
     if (paywallPending) {
@@ -59,6 +61,16 @@ export default function Today() {
                 <Button label="See what changed" onPress={() => router.push('/paywall')} />
               </>
             )}
+          </Card>
+        )}
+
+        {!reminders.asked && (
+          <Card style={{ gap: 10, backgroundColor: C.brandSoft, borderColor: C.brandSoft }}>
+            <H2>🔔 Want a daily nudge?</H2>
+            <Muted style={{ color: C.ink }}>People who check in daily spot regain weeks earlier. One reminder a day, plus your Monday plan.</Muted>
+            <Button label="Remind me at 8:00 am" onPress={() => applyReminders({ daily: true, hour: 8, minute: 0, weeklyPlan: true, streakSaver: true })} />
+            <Button label="Not now" variant="ghost" onPress={() => applyReminders({})} />
+            {denied && <DeniedNote />}
           </Card>
         )}
 

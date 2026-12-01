@@ -7,6 +7,7 @@ import { parseISODate, today } from '@/lib/dates.ts';
 import { weeklyPlan } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Locked, Muted, s } from '@/ui/components';
+import { ReminderSettings } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
 export default function Plan() {
@@ -14,6 +15,7 @@ export default function Plan() {
   const { profile, checkInList, premium, taper } = store;
   const [dose, setDose] = useState('');
   const [note, setNote] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
   if (!profile) return null;
 
   const plan = weeklyPlan(profile, checkInList, today());
@@ -28,7 +30,9 @@ export default function Plan() {
   function reset() {
     const go = () => store.resetAll();
     if (Platform.OS === 'web') {
-      if (globalThis.confirm?.('Delete all Steady data on this device?')) go();
+      // Browser confirm() is unreliable in embedded previews; confirm in the page instead.
+      if (confirmReset) go();
+      else setConfirmReset(true);
     } else {
       Alert.alert('Delete all data?', 'This removes everything stored on this device.', [
         { text: 'Cancel', style: 'cancel' },
@@ -75,8 +79,19 @@ export default function Plan() {
             <Button label="Add dose step" onPress={addStep} disabled={!dose.trim()} />
           </Card>
         ) : (
-          <Locked title="Taper tracker + doctor report" body="Log dose steps and see appetite and weight around each change." onUnlock={() => router.push('/paywall')} />
+          <Locked title="Taper tracker" body="Log dose steps and see appetite and weight around each change." onUnlock={() => router.push('/paywall')} />
         )}
+
+        <Card style={{ gap: 8 }}>
+          <H2>Doctor report</H2>
+          <Muted>A PDF summary of your weight trend, appetite, protein and dose changes to bring to your next appointment.</Muted>
+          <Button label={premium ? 'Open doctor report' : '🔒 Doctor report with Steady+'} onPress={() => router.push(premium ? '/report' : '/paywall')} />
+        </Card>
+
+        <Card style={{ gap: 12 }}>
+          <H2>Reminders</H2>
+          <ReminderSettings />
+        </Card>
 
         <Card style={{ gap: 8 }}>
           <H2>Settings</H2>
@@ -84,7 +99,7 @@ export default function Plan() {
             Plan: {premium ? 'Steady+' : 'Free'} · Protein target {profile.proteinTarget} g
           </Muted>
           {premium && <Button label="Turn off Steady+ (dev)" variant="ghost" onPress={() => store.setPremium(false)} />}
-          <Button label="Delete all data" variant="ghost" onPress={reset} />
+          <Button label={confirmReset ? 'Tap again to delete everything' : 'Delete all data'} variant="ghost" onPress={reset} />
           <Muted style={{ fontSize: 12 }}>Steady is a wellness tracker, not medical advice. Your data stays on this device.</Muted>
         </Card>
       </ScrollView>

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { today } from '@/lib/dates.ts';
+import { DEFAULT_REMINDERS, type ReminderSettings } from '@/lib/reminders.ts';
 import type { CheckIn, Profile, TaperStep } from '@/lib/types.ts';
 
 const KEY = 'steady:v1';
@@ -15,9 +16,10 @@ interface Persisted {
    * (`Purchases.getCustomerInfo()`) once the store products exist.
    */
   premium: boolean;
+  reminders: ReminderSettings;
 }
 
-const EMPTY: Persisted = { profile: null, checkIns: {}, taper: [], premium: false };
+const EMPTY: Persisted = { profile: null, checkIns: {}, taper: [], premium: false, reminders: DEFAULT_REMINDERS };
 
 interface Store extends Persisted {
   ready: boolean;
@@ -33,6 +35,7 @@ interface Store extends Persisted {
   addTaperStep: (s: Omit<TaperStep, 'id'>) => void;
   removeTaperStep: (id: string) => void;
   setPremium: (v: boolean) => void;
+  setReminders: (patch: Partial<ReminderSettings>) => void;
   resetAll: () => void;
 }
 
@@ -50,7 +53,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (raw) setData({ ...EMPTY, ...JSON.parse(raw) });
+        if (!raw) return;
+        const saved = JSON.parse(raw) as Partial<Persisted>;
+        // Merge defaults so data saved by older versions gains new fields.
+        setData({ ...EMPTY, ...saved, reminders: { ...DEFAULT_REMINDERS, ...saved.reminders } });
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -105,6 +111,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })),
       removeTaperStep: (id) => update((d) => ({ ...d, taper: d.taper.filter((t) => t.id !== id) })),
       setPremium: (premium) => update((d) => ({ ...d, premium })),
+      setReminders: (patch) => update((d) => ({ ...d, reminders: { ...d.reminders, ...patch } })),
       resetAll: () => update(() => EMPTY),
     };
   }, [data, ready, paywallPending, update]);

@@ -19,6 +19,8 @@ It's a wellness tracker, not medical advice. Data stays on the device.
 | Personal insight (protein vs food noise) | | ✓ |
 | Weekly Keep Plan (protein, strength sessions, one focus) | | ✓ |
 | Taper log (dose steps the user enters) | | ✓ |
+| Doctor report: PDF with weekly averages, chart, and before/after each dose change; share via iOS share sheet | | ✓ |
+| Reminders: daily check-in (choose time), Monday plan, 8 pm nudge only on days without a check-in | ✓ | |
 
 **Alert rule (v1):** the 7-day average weight is at least 1% above the top of the keep zone, **or** appetite is 4 or higher for 3+ days in a row.
 The logic is in `src/lib/insights.ts` and is unit-tested.
@@ -31,9 +33,11 @@ src/app/            routes (Expo Router)
   onboarding.tsx    5-step onboarding
   paywall.tsx       annual / monthly paywall (modal)
   protein.tsx       protein guide: gap filler, foods, meal ideas (modal)
+  report.tsx        doctor report preview + PDF export (modal)
   (tabs)/           Today · Progress · Plan
 src/lib/            pure logic + tests (no React); protein.ts = food data + meal ideas
-src/state/store.tsx local storage (AsyncStorage) + premium flag
+src/state/store.tsx local storage (AsyncStorage) + premium flag + reminder settings
+src/state/notifications.ts, ReminderSync.tsx  schedule local notifications from lib/reminders.ts
 src/ui/             theme, components, keep-zone chart (react-native-svg)
 ```
 
@@ -49,7 +53,7 @@ npx expo lint
 
 ## Next steps
 1. **RevenueCat**: replace the local `premium` flag (`src/state/store.tsx`, `src/app/paywall.tsx`) with real purchases and restore. This needs a development build (`npx eas-cli@latest build --profile development`).
-2. **Doctor report PDF**: use `expo-print` with the taper log, weight trend and appetite around each dose step.
+2. **Strength workouts**: short routines behind the weekly plan's "strength sessions".
 3. **Apple HealthKit sync** for weight, steps and sleep.
-4. **Monday reminder notification** for the weekly plan, plus a daily check-in reminder (`expo-notifications`).
+4. **Edit past days and settings**, backup/export.
 5. App icon and splash screen, App Store screenshots, privacy label ("Data Not Collected").

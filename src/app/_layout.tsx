@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { ReminderSync } from '@/state/ReminderSync';
 import { StoreProvider, useStore } from '@/state/store';
 import { C } from '@/ui/theme';
 
@@ -24,6 +25,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
         <Stack.Screen name="protein" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="report" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="onboarding" />
@@ -36,6 +38,7 @@ export default function RootLayout() {
   return (
     <StoreProvider>
       <StatusBar style="dark" />
+      <ReminderSync />
       <RootStack />
     </StoreProvider>
   );
