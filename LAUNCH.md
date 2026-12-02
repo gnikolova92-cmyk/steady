@@ -1,6 +1,6 @@
 # Launch guide: from this repo to Steady on your iPhone
 
-Three steps. Steps 1 and 2 happen in the browser; step 3 runs on your own computer (Mac, Windows or Linux — the iOS build itself runs in Expo's cloud, so no Xcode is needed).
+Three steps. Steps 1 and 2 happen in the browser; step 3 runs on your Mac with Xcode, the same way Maple's Nook is built.
 
 Apple's menus change from time to time; if a label below doesn't match exactly, look for the closest equivalent.
 
@@ -80,11 +80,21 @@ Before you use them: (1) ask Claude to fill in the highlighted [placeholders] �
 
 ---
 
-## Step 3 — Development build on your iPhone
+## Step 3 — Run Steady on your iPhone (Mac + Xcode, like Maple's Nook)
 
-### 3a. One-time setup on your computer
+Same setup as Maple's Nook: your Mac builds the app with Xcode, signed with your team `6A9S9J8CGX` (already set in `app.json`). No Expo account or cloud build needed.
 
-Install [Node.js](https://nodejs.org) 20 or newer and [git](https://git-scm.com), and create a free account at [expo.dev](https://expo.dev). Then:
+### 3a. One-time setup on the Mac
+
+You already have Xcode and your Apple account in **Xcode → Settings → Accounts**. Steady also needs Node.js and CocoaPods:
+
+```bash
+brew install node cocoapods
+```
+
+(No Homebrew? Install Node from [nodejs.org](https://nodejs.org) and CocoaPods with `sudo gem install cocoapods`.)
+
+### 3b. Get the code
 
 ```bash
 git clone https://github.com/gnikolova92-cmyk/steady.git
@@ -98,45 +108,39 @@ cd steady
 npm install
 ```
 
-```bash
-npx eas-cli@latest login
-```
+### 3c. Build and install on your iPhone
+
+Plug in your iPhone (unlocked, "Trust this computer" → Trust), then:
 
 ```bash
-npx eas-cli@latest init
+npx expo run:ios --device
 ```
 
-`init` links the project to your Expo account and adds a project ID to `app.json` — commit and push that change.
+Pick your iPhone from the list. This generates the Xcode project (`ios/`, not committed — it's regenerated from `app.json`), installs CocoaPods, builds with Xcode using automatic signing, installs Steady on the phone and starts the dev server. The first build takes 5–15 minutes; later ones are faster.
 
-### 3b. Register your iPhone
+If iOS says the developer isn't trusted, or asks for Developer Mode: **Settings → Privacy & Security → Developer Mode** → on, restart, then run the command again.
+
+After the first build, `npx expo start --dev-client` is enough to reopen the app with your latest code (same Wi-Fi as the Mac).
+
+**Prefer working in Xcode?** After `npx expo run:ios --device` (or `npx expo prebuild --platform ios`), open `ios/Steady.xcworkspace` — the **.xcworkspace**, not the .xcodeproj — and press Run.
+
+### 3d. TestFlight (same as Maple's Nook)
 
 ```bash
-npx eas-cli@latest device:create
+npx expo prebuild --platform ios --clean
 ```
 
-Open the link it shows on your iPhone and install the profile (Settings → General → VPN & Device Management).
+Open `ios/Steady.xcworkspace` in Xcode → set the destination to **Any iOS Device** → **Product → Archive** → **Distribute App → App Store Connect → Upload**. When it finishes processing, install it from the TestFlight app. Archive builds include the app's code, so they run without the dev server.
 
-### 3c. Build
-
-```bash
-npx eas-cli@latest build --profile development --platform ios
-```
-
-When asked, sign in with your Apple Developer account (two-factor code) and let EAS create the certificate and provisioning profile. The build takes about 10–20 minutes in the cloud.
-
-### 3d. Install and run
-
-1. Open the build link from EAS on your iPhone and install Steady.
-2. First time only: iPhone **Settings → Privacy & Security → Developer Mode** → on, then restart.
-3. On your computer, start the dev server and open Steady on the iPhone (same Wi-Fi; add `--tunnel` if it can't connect):
-
-```bash
-npx expo start --dev-client
-```
+Before each new upload, raise the build number: in `app.json`, add or increase `"buildNumber"` under `ios` (for example `"1"`, then `"2"`), then run the prebuild command again.
 
 ### 3e. Sandbox tester for purchases
 
-App Store Connect → **Users and Access → Sandbox** → add a tester with an email address that is **not** an existing Apple ID. On the iPhone: **Settings → App Store → Sandbox Account** → sign in with it. Sandbox purchases are free, and subscriptions renew fast (a "year" lasts about an hour).
+App Store Connect → **Users and Access → Sandbox** → add a tester with an email address that is **not** an existing Apple ID. On the iPhone: **Settings → App Store → Sandbox Account** → sign in with it. Sandbox purchases are free; a "week" of free trial lasts about 3 minutes and a "year" about an hour.
+
+### No Mac available? (alternative)
+
+Expo can build in the cloud instead: create an account at expo.dev, then run `npx eas-cli@latest login`, `npx eas-cli@latest init`, `npx eas-cli@latest device:create` and `npx eas-cli@latest build --profile development --platform ios`, and install from the link it gives you.
 
 ---
 

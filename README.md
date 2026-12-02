@@ -62,7 +62,7 @@ npx expo lint
 
 **Web preview / quick UI check:** `npx expo start --web`. Apple Health, notifications and PDF export don't run on the web.
 
-**On an iPhone (needs a free Expo account and an Apple Developer account):** the app uses Apple Health, which Expo Go can't load, so install a development build once:
+**On an iPhone (Mac with Xcode):** plug in the phone and run `npx expo run:ios --device` — it builds with Xcode, signed with team `6A9S9J8CGX` (see LAUNCH.md step 3). Without a Mac, build in Expo's cloud instead:
 
 ```bash
 npx eas-cli@latest login

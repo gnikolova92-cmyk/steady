@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.gabby.steady",
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "6A9S9J8CGX"
     },
     "android": {
       "adaptiveIcon": {
