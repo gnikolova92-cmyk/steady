@@ -38,6 +38,12 @@ test('fillGap never pairs two main proteins', () => {
   }
 });
 
+test('fillGap suggests main proteins only on their own', () => {
+  for (const gap of [20, 40, 75])
+    for (const g of fillGap(gap, { limit: 30 }))
+      if (g.parts.length > 1) for (const p of g.parts) assert.ok(p.kind === 'meal' || !['chicken', 'beef', 'pork', 'tuna', 'salmon', 'cod', 'shrimp', 'tofu', 'tempeh', 'whey'].includes(p.food.id), g.title);
+});
+
 test('fillGap vegetarian excludes meat and fish', () => {
   for (const g of fillGap(30, { vegetarian: true }))
     for (const p of g.parts) assert.ok(p.kind === 'food' ? p.food.vegetarian : isVegetarian(p.meal), g.title);

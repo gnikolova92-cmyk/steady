@@ -386,6 +386,8 @@ export function fillGap(remaining: number, opts: { vegetarian?: boolean; limit?:
       const a = pool[i];
       const b = pool[j];
       if (isMain(a) && isMain(b)) continue;
+      // A plain main protein (cod, shrimp, protein powder) reads oddly next to a snack; suggest it on its own.
+      if ((a.kind === 'food' && MAIN_PROTEINS.has(a.food.id)) || (b.kind === 'food' && MAIN_PROTEINS.has(b.food.id))) continue;
       if (a.kind === 'meal' && b.kind === 'meal' && a.meal.slot === b.meal.slot) continue;
       cands.push(partProtein(a) >= partProtein(b) ? [a, b] : [b, a]);
     }

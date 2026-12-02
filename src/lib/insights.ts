@@ -70,11 +70,12 @@ export function regainAlert(profile: Profile, checkIns: CheckIn[], date: string)
   if (reasons.length === 0) return null;
   const parts: string[] = [];
   if (reasons.includes('weight_trend')) parts.push(`your 7-day average is ${trendPct}% above your keep zone`);
-  if (reasons.includes('appetite_streak')) parts.push(`appetite has been high ${streak} days in a row`);
+  if (reasons.includes('appetite_streak')) parts.push(`${parts.length ? 'appetite' : 'your appetite'} has been high ${streak} days in a row`);
+  const sentence = parts.join(' and ');
   return {
     reasons,
     trendPct,
-    message: `Early signal: ${parts.join(' and ')}. Small moves now keep it easy.`,
+    message: `${sentence[0].toUpperCase()}${sentence.slice(1)}. Small moves now keep it easy.`,
   };
 }
 

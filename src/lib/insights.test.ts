@@ -60,6 +60,7 @@ test('weight-trend alert at ≥1% above keep zone', () => {
 test('appetite alert needs 3 consecutive days ending today', () => {
   const three = [0, 1, 2].map((d) => ci(d, { appetite: 4 }));
   assert.deepEqual(regainAlert(profile, three, TODAY)?.reasons, ['appetite_streak']);
+  assert.equal(regainAlert(profile, three, TODAY)?.message, 'Your appetite has been high 3 days in a row. Small moves now keep it easy.');
   const gap = [ci(0, { appetite: 5 }), ci(1, { appetite: 5 }), ci(3, { appetite: 5 })];
   assert.equal(regainAlert(profile, gap, TODAY), null);
 });
