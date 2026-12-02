@@ -3,10 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { today } from '@/lib/dates.ts';
 import { convertUnits, latestWeight, type AppData } from '@/lib/backup.ts';
-import { DEFAULT_HEALTH_SYNC, type HealthDay, type HealthSyncState } from '@/lib/health.ts';
+import { EMPTY_HEALTH_CACHE, withHealthWeights, type HealthCache, type HealthDay, type HealthSyncState } from '@/lib/health.ts';
 import { DEFAULT_REMINDERS, type ReminderSettings } from '@/lib/reminders.ts';
 import type { CheckIn, Profile, TaperStep, WeightUnit } from '@/lib/types.ts';
 import type { WorkoutLogEntry } from '@/lib/workouts.ts';
+import { clearHealthCache, loadHealthCache, saveHealthCache } from './healthCache';
 
 const KEY = 'steady:v1';
 
@@ -21,9 +22,8 @@ interface Persisted {
   premium: boolean;
   reminders: ReminderSettings;
   workoutLog: WorkoutLogEntry[];
-  /** Steps and sleep per day from Apple Health */
-  health: Record<string, HealthDay>;
-  healthSync: HealthSyncState;
+  /** Only the on/off setting. Health data itself is in the Caches-folder file, never here (see healthCache.ts). */
+  healthSync: { enabled: boolean };
 }
 
 const EMPTY: Persisted = {
@@ -33,12 +33,17 @@ const EMPTY: Persisted = {
   premium: false,
   reminders: DEFAULT_REMINDERS,
   workoutLog: [],
-  health: {},
-  healthSync: DEFAULT_HEALTH_SYNC,
+  healthSync: { enabled: false },
 };
 
-interface Store extends Persisted {
+interface Store extends Omit<Persisted, 'healthSync'> {
   ready: boolean;
+  /** Steps and sleep per day from Apple Health (from the cache, never saved with the rest) */
+  health: Record<string, HealthDay>;
+  healthCache: HealthCache;
+  healthSync: HealthSyncState;
+  /** What a backup may contain: only the user's own entries, nothing derived from Apple Health. */
+  backupData: () => AppData;
   /** Set at the end of onboarding; the Today screen opens the paywall once it mounts. */
   paywallPending: boolean;
   clearPaywallPending: () => void;
@@ -57,9 +62,9 @@ interface Store extends Persisted {
   setPremium: (v: boolean) => void;
   setReminders: (patch: Partial<ReminderSettings>) => void;
   logWorkout: (routineId: string) => void;
-  setHealthSync: (patch: Partial<HealthSyncState>) => void;
-  /** Applies a Health sync: fills weights on days without one, replaces steps/sleep, stamps the time. */
-  applyHealthSync: (r: { weights: { date: string; weight: number }[]; health: Record<string, HealthDay>; at: string }) => void;
+  setHealthEnabled: (enabled: boolean) => void;
+  /** Stores the result of a Health sync in the cache file. */
+  applyHealthSync: (cache: HealthCache) => void;
   resetAll: () => void;
 }
 
@@ -80,17 +85,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Persisted>(EMPTY);
   const [ready, setReady] = useState(false);
   const [paywallPending, setPaywallPending] = useState(false);
+  const [healthCache, setHealthCache] = useState<HealthCache>(EMPTY_HEALTH_CACHE);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
+    const own = AsyncStorage.getItem(KEY)
       .then((raw) => {
         if (!raw) return;
-        const saved = JSON.parse(raw) as Partial<Persisted>;
+        const saved = JSON.parse(raw) as Partial<Persisted> & { health?: unknown };
+        // Older builds kept Health steps/sleep here; drop them so they leave the backed-up store.
+        delete saved.health;
         // Merge defaults so data saved by older versions gains new fields.
-        setData({ ...EMPTY, ...saved, reminders: { ...DEFAULT_REMINDERS, ...saved.reminders }, healthSync: { ...DEFAULT_HEALTH_SYNC, ...saved.healthSync } });
+        setData({ ...EMPTY, ...saved, reminders: { ...DEFAULT_REMINDERS, ...saved.reminders }, healthSync: { enabled: !!saved.healthSync?.enabled } });
       })
-      .catch(() => {})
-      .finally(() => setReady(true));
+      .catch(() => {});
+    const cached = loadHealthCache().then(setHealthCache);
+    Promise.all([own, cached]).finally(() => setReady(true));
   }, []);
 
   // Every update goes through here so state and storage never diverge.
@@ -104,18 +113,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store = useMemo<Store>(() => {
     const date = today();
-    const checkInList = Object.values(data.checkIns).sort((a, b) => a.date.localeCompare(b.date));
+    // What screens see: own entries + Apple Health weights on days without a typed weight.
+    const shown = data.profile ? withHealthWeights(data.checkIns, healthCache.weightsKg, data.profile.unit, date) : data.checkIns;
+    const checkInList = Object.values(shown).sort((a, b) => a.date.localeCompare(b.date));
+    const shownWeight = latestWeight(shown);
+    const profile = data.profile && shownWeight != null ? { ...data.profile, currentWeight: shownWeight } : data.profile;
     const patchDay = (d: Persisted, day: string, patch: Partial<CheckIn>): Persisted => ({
       ...d,
       checkIns: { ...d.checkIns, [day]: { ...(d.checkIns[day] ?? emptyCheckIn(day)), ...patch } },
     });
     return {
       ...data,
+      profile,
+      checkIns: shown,
+      health: healthCache.days,
+      healthCache,
+      healthSync: { enabled: data.healthSync.enabled, lastSync: healthCache.lastSync },
+      backupData: () => ({ profile: data.profile, checkIns: data.checkIns, taper: data.taper, reminders: data.reminders, workoutLog: data.workoutLog }),
       ready,
       paywallPending,
       clearPaywallPending: () => setPaywallPending(false),
       checkInList,
-      todayCheckIn: data.checkIns[date] ?? emptyCheckIn(date),
+      todayCheckIn: shown[date] ?? emptyCheckIn(date),
       setProfile: (profile, openPaywall = false) => {
         setPaywallPending(openPaywall);
         update((d) => ({ ...d, profile }));
@@ -135,7 +154,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...d, profile: converted.profile, checkIns: converted.checkIns };
         }),
       // Health data isn't in backups; it re-syncs from Apple Health. Keep the connection setting.
-      restore: (restored) => update((d) => ({ ...EMPTY, ...restored, premium: d.premium, healthSync: { ...d.healthSync, lastSync: null } })),
+      restore: (restored) => update((d) => ({ ...EMPTY, ...restored, premium: d.premium, healthSync: d.healthSync })),
       addProtein: (g) =>
         update((d) => {
           const cur = d.checkIns[date]?.protein ?? 0;
@@ -151,20 +170,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReminders: (patch) => update((d) => ({ ...d, reminders: { ...d.reminders, ...patch } })),
       logWorkout: (routineId) =>
         update((d) => ({ ...d, workoutLog: [...d.workoutLog, { id: `${Date.now()}`, date, routineId }] })),
-      setHealthSync: (patch) => update((d) => ({ ...d, healthSync: { ...d.healthSync, ...patch } })),
-      applyHealthSync: ({ weights, health, at }) =>
-        update((d) => {
-          let next: Persisted = { ...d, health, healthSync: { ...d.healthSync, lastSync: at } };
-          for (const w of weights) {
-            // Re-check against current data: never overwrite a weight typed in the meantime.
-            if (next.checkIns[w.date]?.weight != null) continue;
-            next = { ...next, checkIns: { ...next.checkIns, [w.date]: { ...(next.checkIns[w.date] ?? emptyCheckIn(w.date)), weight: w.weight } } };
-          }
-          return syncCurrentWeight(next);
-        }),
-      resetAll: () => update(() => EMPTY),
+      setHealthEnabled: (enabled) => {
+        update((d) => ({ ...d, healthSync: { enabled } }));
+        if (!enabled) {
+          // Disconnecting removes what was read from Apple Health.
+          clearHealthCache();
+          setHealthCache(EMPTY_HEALTH_CACHE);
+        }
+      },
+      applyHealthSync: (cache) => {
+        saveHealthCache(cache);
+        setHealthCache(cache);
+      },
+      resetAll: () => {
+        clearHealthCache();
+        setHealthCache(EMPTY_HEALTH_CACHE);
+        update(() => EMPTY);
+      },
     };
-  }, [data, ready, paywallPending, update]);
+  }, [data, ready, paywallPending, healthCache, update]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

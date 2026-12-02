@@ -4,13 +4,16 @@ import assert from 'node:assert/strict';
 import type { CheckIn } from './types.ts';
 import {
   DEFAULT_HEALTH_SYNC,
+  EMPTY_HEALTH_CACHE,
+  mergeSyncIntoCache,
+  parseHealthCache,
+  withHealthWeights,
   healthAverages,
   mergeHealthDays,
   shouldAutoSync,
   sleepAppetiteInsight,
   sleepByNight,
   syncWindowStart,
-  weightPatches,
   weightsByDay,
 } from './health.ts';
 
@@ -29,15 +32,27 @@ test('earliest weigh-in of the day wins; nonsense values ignored', () => {
   assert.deepEqual([...m], [['2026-11-30', 80]]);
 });
 
-test('Health never overwrites a weight typed into Steady, and converts units', () => {
-  const samples = [
-    { time: at('2026-11-29', 7), kg: 80.04 },
-    { time: at('2026-11-30', 7), kg: 79.5 },
-    { time: at('2026-12-02', 7), kg: 79 },
-  ];
+test('Health weights show only on days without a typed weight, converted and marked', () => {
   const checkIns = { '2026-11-30': ci('2026-11-30', { weight: 79.9 }), '2026-11-29': ci('2026-11-29', { mood: 3 }) };
-  assert.deepEqual(weightPatches(checkIns, samples, 'kg', '2026-12-01'), [{ date: '2026-11-29', weight: 80 }]);
-  assert.deepEqual(weightPatches({}, samples.slice(0, 1), 'lb', '2026-12-01'), [{ date: '2026-11-29', weight: 176.4 }]);
+  const kg = { '2026-11-28': 80.04, '2026-11-29': 80, '2026-11-30': 79.5, '2026-12-02': 79 };
+  const m = withHealthWeights(checkIns, kg, 'kg', '2026-12-01');
+  assert.equal(m['2026-11-30'].weight, 79.9, 'typed weight wins');
+  assert.equal(m['2026-11-30'].weightFromHealth, undefined);
+  assert.deepEqual(m['2026-11-29'], { ...ci('2026-11-29', { mood: 3 }), weight: 80, weightFromHealth: true });
+  assert.equal(m['2026-11-28'].weight, 80, 'new day created from Health');
+  assert.equal(m['2026-12-02'], undefined, 'future ignored');
+  assert.equal(withHealthWeights({}, kg, 'lb', '2026-12-01')['2026-11-29'].weight, 176.4);
+  assert.equal(checkIns['2026-11-29'].weight, null, 'input not mutated');
+});
+
+test('sync results fold into the cache; unreadable cache counts as empty', () => {
+  const c1 = mergeSyncIntoCache(EMPTY_HEALTH_CACHE, { weights: [{ time: at('2026-11-30', 7), kg: 80 }], steps: [{ date: '2026-11-30', steps: 5000 }], sleep: [] }, 'T1');
+  const c2 = mergeSyncIntoCache(c1, { weights: [{ time: at('2026-12-01', 7), kg: 79.8 }], steps: [{ date: '2026-11-30', steps: 6000 }], sleep: [] }, 'T2');
+  assert.deepEqual(c2, { version: 1, weightsKg: { '2026-11-30': 80, '2026-12-01': 79.8 }, days: { '2026-11-30': { steps: 6000 } }, lastSync: 'T2' });
+  assert.deepEqual(parseHealthCache(JSON.stringify(c2)), c2);
+  assert.deepEqual(parseHealthCache('garbage'), EMPTY_HEALTH_CACHE);
+  assert.deepEqual(parseHealthCache(null), EMPTY_HEALTH_CACHE);
+  assert.deepEqual(parseHealthCache(JSON.stringify({ ...c2, weightsKg: { bad: 1, '2026-11-30': 'x' } })).weightsKg, {});
 });
 
 test('sleep: only asleep stages, overlaps merged, assigned to the wake-up date', () => {

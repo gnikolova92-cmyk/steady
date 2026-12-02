@@ -20,7 +20,7 @@ export function BackupCard({ restoreOnly = false }: { restoreOnly?: boolean }) {
   async function exportData() {
     setMessage(null);
     const now = new Date();
-    const json = makeBackup(store, now);
+    const json = makeBackup(store.backupData(), now);
     if (fileBackupSupported) {
       try {
         await shareBackupFile(backupFileName(now), json);

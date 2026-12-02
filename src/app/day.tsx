@@ -118,6 +118,9 @@ export default function EditDay() {
               accessibilityLabel="Weight"
             />
             {weightError && <Text style={{ color: C.warn, fontSize: 14 }}>Enter a weight like 79.5</Text>}
+            {!weightError && c.weightFromHealth && weight == null && (
+              <Muted style={{ fontSize: 13 }}>From Apple Health. Type a weight to replace it for this day.</Muted>
+            )}
           </View>
           <Scale label="Appetite" value={c.appetite} onChange={toggle('appetite')} low="Barely hungry" high="Very hungry" />
           <Scale label="Food noise" value={c.foodNoise} onChange={toggle('foodNoise')} low="Quiet" high="Loud" />

@@ -25,7 +25,7 @@ It's a wellness tracker, not medical advice. Data stays on the device.
 | Edit or fill in past days (weight, ratings, protein), clear a day | last 7 days | full history |
 | Settings: goal and start weight, kg/lb (converts all history), protein target, GLP-1 status/medication/last dose, vegetarian, strength level, reminders | ✓ | |
 | Backup: save to Files/iCloud/email via share sheet, restore with preview (also from onboarding on a new phone) | ✓ | |
-| Apple Health (iPhone): import weigh-ins (never overwrites typed weights), daily steps and sleep; steps & sleep card, sleep/appetite insight, averages in the doctor report | ✓ | |
+| Apple Health (iPhone): weigh-ins (shown on days without a typed weight), daily steps and sleep; steps & sleep card, sleep/appetite insight, averages in the doctor report. Health data is kept in iOS's Caches folder (never in iCloud/device backups or backup files) and re-syncs if iOS clears it | ✓ | |
 | Reminders: daily check-in (choose time), Monday plan, 8 pm nudge only on days without a check-in | ✓ | |
 
 **Alert rule (v1):** the 7-day average weight is at least 1% above the top of the keep zone, **or** appetite is 4 or higher for 3+ days in a row.
@@ -47,6 +47,7 @@ src/app/            routes (Expo Router)
 src/lib/            pure logic + tests (no React); protein.ts = food data + meal ideas
 src/state/store.tsx local storage (AsyncStorage) + premium flag + reminder settings
 src/state/notifications.ts, ReminderSync.tsx  schedule local notifications from lib/reminders.ts
+src/state/healthCache.ts  Apple Health data file in Library/Caches (excluded from backups)
 src/ui/             theme, components, keep-zone chart (react-native-svg)
 ```
 

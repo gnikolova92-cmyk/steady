@@ -11,7 +11,6 @@
  * - Sleep is counted for the night that ends on a date; overlapping records
  *   from several sources are merged before summing.
  */
-import { convertWeight } from './backup.ts';
 import { addDays, toISODate } from './dates.ts';
 import { round1 } from './insights.ts';
 import type { CheckIn, WeightUnit } from './types.ts';
@@ -47,6 +46,22 @@ export interface HealthSyncState {
 
 export const DEFAULT_HEALTH_SYNC: HealthSyncState = { enabled: false, lastSync: null };
 
+/**
+ * Everything read from Apple Health, kept apart from the user's own entries.
+ * The app stores it in iOS's Caches folder, which is never included in iCloud
+ * or computer backups (Apple: health data may not be stored in iCloud). If iOS
+ * clears the folder, the next sync simply reads it from Apple Health again.
+ */
+export interface HealthCache {
+  version: 1;
+  /** Earliest weigh-in per day, in kg */
+  weightsKg: Record<string, number>;
+  days: Record<string, HealthDay>;
+  lastSync: string | null;
+}
+
+export const EMPTY_HEALTH_CACHE: HealthCache = { version: 1, weightsKg: {}, days: {}, lastSync: null };
+
 /** Days fetched on the first sync, and on later ones. */
 export const FIRST_SYNC_DAYS = 90;
 export const SYNC_DAYS = 14;
@@ -63,17 +78,6 @@ export function weightsByDay(samples: WeightSample[]): Map<string, number> {
     if (!cur || s.time < cur.time) best.set(d, s);
   }
   return new Map([...best].map(([d, s]) => [d, s.kg]));
-}
-
-/** Weights to write into Steady: only days without a weight already, converted to the user's unit. */
-export function weightPatches(checkIns: Record<string, CheckIn>, samples: WeightSample[], unit: WeightUnit, today: string): { date: string; weight: number }[] {
-  const out: { date: string; weight: number }[] = [];
-  for (const [date, kg] of weightsByDay(samples)) {
-    if (date > today) continue;
-    if (checkIns[date]?.weight != null) continue;
-    out.push({ date, weight: convertWeight(round1(kg), 'kg', unit) });
-  }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** Hours asleep per night, keyed by the local date the sleep ended on. */
@@ -156,4 +160,58 @@ export function shouldAutoSync(state: HealthSyncState, now: Date, minutes = 60):
   if (!state.enabled) return false;
   if (!state.lastSync) return true;
   return now.getTime() - new Date(state.lastSync).getTime() >= minutes * 60_000;
+}
+
+/** Folds one sync's samples into the cache. Days in the new window replace older values. */
+export function mergeSyncIntoCache(
+  cache: HealthCache,
+  fetched: { weights: WeightSample[]; steps: DaySteps[]; sleep: SleepSample[] },
+  at: string,
+): HealthCache {
+  return {
+    version: 1,
+    weightsKg: { ...cache.weightsKg, ...Object.fromEntries(weightsByDay(fetched.weights)) },
+    days: mergeHealthDays(cache.days, fetched.steps, sleepByNight(fetched.sleep)),
+    lastSync: at,
+  };
+}
+
+const LB_PER_KG = 2.20462;
+
+/**
+ * The check-ins the app shows: the user's own entries, plus Apple Health
+ * weights on days without a typed weight (marked `weightFromHealth`).
+ * A typed weight always wins. Nothing here is saved.
+ */
+export function withHealthWeights(checkIns: Record<string, CheckIn>, weightsKg: Record<string, number>, unit: WeightUnit, today: string): Record<string, CheckIn> {
+  const out = { ...checkIns };
+  for (const [date, kg] of Object.entries(weightsKg)) {
+    if (date > today || out[date]?.weight != null) continue;
+    const w = round1(unit === 'lb' ? kg * LB_PER_KG : kg);
+    out[date] = { ...(out[date] ?? { date, appetite: null, foodNoise: null, mood: null, protein: 0 }), date, weight: w, weightFromHealth: true };
+  }
+  return out;
+}
+
+/** Reads the cache file; anything unreadable counts as empty (the next sync refills it). */
+export function parseHealthCache(text: string | null): HealthCache {
+  if (!text) return EMPTY_HEALTH_CACHE;
+  try {
+    const raw = JSON.parse(text);
+    if (raw?.version !== 1 || typeof raw.weightsKg !== 'object' || typeof raw.days !== 'object') return EMPTY_HEALTH_CACHE;
+    const weightsKg: Record<string, number> = {};
+    for (const [d, v] of Object.entries(raw.weightsKg ?? {})) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && typeof v === 'number' && v >= 20 && v <= 400) weightsKg[d] = v;
+    const days: Record<string, HealthDay> = {};
+    for (const [d, v] of Object.entries(raw.days ?? {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || typeof v !== 'object' || v === null) continue;
+      const h = v as Record<string, unknown>;
+      days[d] = {
+        ...(typeof h.steps === 'number' ? { steps: h.steps } : {}),
+        ...(typeof h.sleepHours === 'number' ? { sleepHours: h.sleepHours } : {}),
+      };
+    }
+    return { version: 1, weightsKg, days, lastSync: typeof raw.lastSync === 'string' ? raw.lastSync : null };
+  } catch {
+    return EMPTY_HEALTH_CACHE;
+  }
 }

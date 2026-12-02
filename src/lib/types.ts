@@ -30,6 +30,8 @@ export interface CheckIn {
   foodNoise: number | null;
   mood: number | null;
   protein: number;
+  /** Shown only: this day's weight came from Apple Health (never saved or backed up) */
+  weightFromHealth?: boolean;
 }
 
 /** A user-logged dose step. The app never prescribes doses. */

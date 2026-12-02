@@ -18,8 +18,19 @@ export interface AppData {
 
 export const BACKUP_VERSION = 1;
 
+/**
+ * Backups hold only what the user entered. Weights shown from Apple Health are
+ * left out (Health re-imports them after a restore), so Health data never ends
+ * up in a file the user might save to iCloud Drive.
+ */
 export function makeBackup(data: AppData, now: Date): string {
-  const { profile, checkIns, taper, reminders, workoutLog } = data;
+  const { profile, taper, reminders, workoutLog } = data;
+  const checkIns: Record<string, CheckIn> = {};
+  for (const [d, c] of Object.entries(data.checkIns)) {
+    const { weightFromHealth, ...rest } = c;
+    const own: CheckIn = weightFromHealth ? { ...rest, weight: null } : rest;
+    if (own.weight != null || own.appetite != null || own.foodNoise != null || own.mood != null || own.protein > 0) checkIns[d] = own;
+  }
   return JSON.stringify({ app: 'steady', version: BACKUP_VERSION, exportedAt: now.toISOString(), data: { profile, checkIns, taper, reminders, workoutLog } });
 }
 

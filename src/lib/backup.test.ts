@@ -50,6 +50,24 @@ test('backup round-trips', () => {
   assert.equal(r.summary.skipped, 0);
 });
 
+test('backup leaves out weights that came from Apple Health', () => {
+  const shown: AppData = {
+    ...data,
+    checkIns: {
+      ...data.checkIns,
+      '2026-11-28': { date: '2026-11-28', weight: 80.4, appetite: null, foodNoise: null, mood: null, protein: 0, weightFromHealth: true },
+      '2026-11-29': { date: '2026-11-29', weight: 80.1, appetite: 3, foodNoise: null, mood: null, protein: 50, weightFromHealth: true },
+    },
+  };
+  const text = makeBackup(shown, NOW);
+  assert.ok(!text.includes('weightFromHealth'));
+  const r = parseBackup(text);
+  assert.ok(r.ok);
+  assert.equal(r.data.checkIns['2026-11-28'], undefined, 'Health-only day dropped');
+  assert.equal(r.data.checkIns['2026-11-29'].weight, null, 'own ratings kept, Health weight removed');
+  assert.equal(r.data.checkIns['2026-11-29'].protein, 50);
+});
+
 test('backup never carries the subscription', () => {
   const text = makeBackup({ ...data, premium: true } as AppData, NOW);
   assert.ok(!text.includes('premium'));

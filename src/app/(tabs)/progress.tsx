@@ -106,7 +106,7 @@ export default function Progress() {
               <Text style={s.label}>{parseISODate(c.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
               <Text style={{ color: C.muted, flex: 1, textAlign: 'right' }}>
                 {[
-                  c.weight != null && `${c.weight} ${profile.unit}`,
+                  c.weight != null && `${c.weight} ${profile.unit}${c.weightFromHealth ? ' (Health)' : ''}`,
                   c.protein > 0 && `${c.protein} g`,
                   c.foodNoise != null && `noise ${c.foodNoise}`,
                 ]

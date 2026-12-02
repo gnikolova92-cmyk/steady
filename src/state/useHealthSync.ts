@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { today } from '@/lib/dates.ts';
-import { mergeHealthDays, sleepByNight, syncWindowStart, weightPatches } from '@/lib/health.ts';
+import { mergeSyncIntoCache, syncWindowStart, weightsByDay } from '@/lib/health.ts';
 import { fetchHealth, healthAvailability, requestHealthAccess } from './healthkit';
 import { useStore } from './store';
 
@@ -12,7 +12,7 @@ export interface SyncResult {
 
 /** Connect / sync with Apple Health. Used by Settings and the background sync on app open. */
 export function useHealthSync() {
-  const { profile, checkIns, health, healthSync, applyHealthSync, setHealthSync } = useStore();
+  const { profile, healthCache, healthSync, applyHealthSync, setHealthEnabled } = useStore();
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const availability = healthAvailability();
@@ -23,33 +23,33 @@ export function useHealthSync() {
     setError(null);
     try {
       const t = today();
-      const data = await fetchHealth(syncWindowStart(t, !healthSync.lastSync));
-      const weights = weightPatches(checkIns, data.weights, profile.unit, t);
-      const sleep = sleepByNight(data.sleep);
-      const merged = mergeHealthDays(health, data.steps, sleep);
-      applyHealthSync({ weights, health: merged, at: new Date().toISOString() });
-      return { weights: weights.length, days: new Set([...data.steps.map((s) => s.date), ...sleep.keys()]).size };
+      const data = await fetchHealth(syncWindowStart(t, !healthCache.lastSync));
+      const next = mergeSyncIntoCache(healthCache, data, new Date().toISOString());
+      applyHealthSync(next);
+      const newDays = Object.keys(next.days).filter((d) => !(d in healthCache.days)).length;
+      const newWeights = [...weightsByDay(data.weights).keys()].filter((d) => !(d in healthCache.weightsKg)).length;
+      return { weights: newWeights, days: newDays };
     } catch {
       setError('Couldn’t read from Apple Health. Please try again.');
       return null;
     } finally {
       setSyncing(false);
     }
-  }, [profile, availability, checkIns, health, healthSync.lastSync, applyHealthSync]);
+  }, [profile, availability, healthCache, applyHealthSync]);
 
   const connect = useCallback(async () => {
     setError(null);
     try {
       await requestHealthAccess();
-      setHealthSync({ enabled: true });
+      setHealthEnabled(true);
     } catch {
       setError('Apple Health couldn’t be opened.');
       return null;
     }
     return sync();
-  }, [setHealthSync, sync]);
+  }, [setHealthEnabled, sync]);
 
-  const disconnect = useCallback(() => setHealthSync({ enabled: false }), [setHealthSync]);
+  const disconnect = useCallback(() => setHealthEnabled(false), [setHealthEnabled]);
 
   return { availability, enabled: healthSync.enabled, lastSync: healthSync.lastSync, syncing, error, sync, connect, disconnect };
 }
