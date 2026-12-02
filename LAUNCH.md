@@ -85,7 +85,12 @@ At [app.revenuecat.com](https://app.revenuecat.com) (free to start):
 
 ### 2e. Privacy Policy and Terms pages
 
-Apple needs a public Privacy Policy URL on the app record, and the paywall links to it. Publish the Privacy Policy and Terms docs (after filling in the [brackets]) on any public page — a simple website, Notion public page or similar — and keep the two URLs for step 3.
+The pages are already published (sources in `store/legal/`), and the app links to them by default:
+
+- Privacy Policy: https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k
+- Terms of Use: https://claude.ai/artifact/3pv1Jk27XDoGTaG4fND5fD
+
+Before you use them: (1) ask Claude to fill in the highlighted [placeholders] — publisher name, contact email, address, governing law, effective date; (2) open each page → **Share** → turn on the **public link**, so anyone (and Apple) can open it. Use the Privacy URL on the App Store Connect app record. If you later move the pages to your own website, set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` (step 3b) to the new addresses.
 
 ---
 
@@ -119,21 +124,15 @@ npx eas-cli@latest init
 
 ### 3b. Give the build your keys
 
-`.env` files aren't uploaded to Expo's build servers, so store the values as EAS environment variables (replace the placeholders):
+`.env` files aren't uploaded to Expo's build servers, so store the RevenueCat key as an EAS environment variable (replace the placeholder):
 
 ```bash
 npx eas-cli@latest env:create --name EXPO_PUBLIC_REVENUECAT_IOS_KEY --value appl_YOUR_KEY --environment development --environment preview --environment production --visibility plaintext
 ```
 
-```bash
-npx eas-cli@latest env:create --name EXPO_PUBLIC_PRIVACY_URL --value https://YOUR-PRIVACY-PAGE --environment development --environment preview --environment production --visibility plaintext
-```
+The Privacy and Terms links default to the published pages; set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` the same way only if you move them.
 
-```bash
-npx eas-cli@latest env:create --name EXPO_PUBLIC_TERMS_URL --value https://YOUR-TERMS-PAGE --environment development --environment preview --environment production --visibility plaintext
-```
-
-For running the dev server locally, also copy `.env.example` to `.env` and fill in the same three values.
+For running the dev server locally, also copy `.env.example` to `.env` and fill in the RevenueCat key.
 
 ### 3c. Register your iPhone
 

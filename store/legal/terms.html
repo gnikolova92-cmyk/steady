@@ -1,0 +1,155 @@
+<title>Steady Terms of Use</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Terms of Use for the Steady app, including Steady+ subscription terms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Layout: one readable column (~68ch) under a slim brand header; tables for structured facts. */
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --ink: #1D2A26;
+    --muted: #5A6661;
+    --line: #E4E0D7;
+    --brand: #2F6B57;
+    --brand-soft: #DCEBE3;
+    --mark: #FBE7A6;
+    --mark-ink: #3B2C00;
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1513; --surface: #18201D; --ink: #E6ECE9; --muted: #9AA8A2; --line: #2A3531;
+      --brand: #6CC49F; --brand-soft: #1D3A2E; --mark: #5A4710; --mark-ink: #FFF3CC; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1513; --surface: #18201D; --ink: #E6ECE9; --muted: #9AA8A2; --line: #2A3531;
+    --brand: #6CC49F; --brand-soft: #1D3A2E; --mark: #5A4710; --mark-ink: #FFF3CC; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 64px;
+  }
+  .wrap { max-width: 44rem; margin: 0 auto; }
+  header.site { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.3px; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+  nav { display: flex; gap: 18px; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  nav a[aria-current="page"] { color: var(--brand); }
+  nav a:hover, nav a:focus-visible { color: var(--ink); }
+  h1 { font-size: clamp(30px, 6vw, 40px); line-height: 1.15; letter-spacing: -0.8px; margin: 36px 0 6px; text-wrap: balance; }
+  .meta { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+  h2 { font-size: 22px; letter-spacing: -0.3px; margin: 40px 0 10px; text-wrap: balance; }
+  p, ul { margin: 0 0 14px; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  a { color: var(--brand); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+  .summary { background: var(--brand-soft); border-radius: 16px; padding: 20px 22px; }
+  .summary h2 { margin-top: 0; }
+  .summary ul { margin-bottom: 0; }
+  .table-wrap { overflow-x: auto; margin: 6px 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  mark.ph { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#top" aria-label="Steady">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8A6E"/><stop offset="1" stop-color="#22574A"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><g transform="translate(0 12)"><rect x="160" y="505" width="704" height="170" rx="85" fill="#F6F4EF" fill-opacity="0.26"/><path d="M 200 360 C 330 360, 360 590, 470 590 L 735 590" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/><circle cx="790" cy="590" r="56" fill="#E9B949"/></g></svg>
+      Steady
+    </a>
+    <nav aria-label="Legal">
+      <a href="https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k">Privacy</a>
+      <a href="#top" aria-current="page">Terms</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <h1>Terms of Use</h1>
+    <p class="meta">Effective <mark class="ph">[Effective date]</mark> · Between you and <mark class="ph">[Publisher name]</mark> (“we”, “us”)</p>
+
+    <h2>1. Using Steady</h2>
+    <p>By downloading or using Steady you agree to these terms and to our <a href="https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k">Privacy Policy</a>. If you don’t agree, don’t use the app.</p>
+    <ul>
+      <li>You must be 18 or older.</li>
+      <li>Steady is licensed to you, not sold. Apple’s <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Standard Licensed Application End User License Agreement</a> also applies. Where it conflicts with these terms, these terms apply, as far as Apple allows.</li>
+      <li>Apple is not a party to these terms and is not responsible for Steady or its support. Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you.</li>
+    </ul>
+
+    <section class="summary" aria-labelledby="health">
+      <h2 id="health">2. Health and safety</h2>
+      <p><strong>Steady is a wellness and habit tracker. It is not medical advice and not a medical device.</strong> It does not diagnose, treat, cure or prevent any disease, and it is not a substitute for a doctor, pharmacist or dietitian.</p>
+      <ul>
+        <li><strong>Medication.</strong> Never start, stop, taper or change a GLP-1 or any other medication because of something in Steady. The dose log only records decisions you make with your clinician.</li>
+        <li><strong>Alerts and insights</strong> come from simple rules applied to what you enter. They can be wrong or miss things. Contact your clinician about any symptom or weight change that worries you.</li>
+        <li><strong>Nutrition.</strong> Protein targets, food amounts and meal ideas are general guidance. Values are typical and vary by brand. Check with your clinician if you have kidney disease, are pregnant or breastfeeding, have food allergies or follow a prescribed diet.</li>
+        <li><strong>Exercise.</strong> Check with your clinician before starting a new exercise routine. Stop immediately if you feel pain, dizziness, shortness of breath or chest discomfort. You exercise at your own risk.</li>
+        <li><strong>Emergencies.</strong> Steady can’t help in an emergency. Call your local emergency number.</li>
+      </ul>
+    </section>
+
+    <h2>3. Steady+ subscription</h2>
+    <p>Steady is free to use. Steady+ unlocks extra features such as early regain alerts, the weekly plan, the doctor report, all workouts and meal ideas, and full history.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Plan</th><th scope="col">Price (US)</th><th scope="col">Billing</th></tr></thead>
+        <tbody>
+          <tr><td>Annual</td><td>$49.99 a year</td><td>7-day free trial, then yearly</td></tr>
+          <tr><td>Monthly</td><td>$9.99 a month</td><td>Monthly, no trial</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prices in other countries are shown in the App Store before you buy and may include tax.</p>
+    <ul>
+      <li><strong>Payment</strong> is charged to your Apple ID when you confirm the purchase, or at the end of the free trial.</li>
+      <li><strong>Auto-renewal.</strong> Your subscription renews automatically at the same price unless you turn off auto-renew at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours before the period ends.</li>
+      <li><strong>Free trial.</strong> If you cancel at least 24 hours before the trial ends, you won’t be charged. Any unused part of a trial ends when you buy a subscription.</li>
+      <li><strong>Cancelling.</strong> Manage or cancel in iPhone Settings → your name → Subscriptions, or in Steady’s Settings. Steady+ stays active until the end of the period you paid for.</li>
+      <li><strong>Refunds</strong> are handled by Apple under its policies at <a href="https://reportaproblem.apple.com" rel="noopener">reportaproblem.apple.com</a>. We can’t issue refunds ourselves.</li>
+      <li><strong>Price changes.</strong> We’ll give you notice through Apple before a price increase applies. Where the law requires, you’ll be asked to agree first.</li>
+      <li><strong>Restore purchases</strong> in Settings if you reinstall Steady or move to a new phone with the same Apple ID.</li>
+      <li>Features in the free version and in Steady+ may change. We won’t remove core Steady+ features during a period you’ve already paid for.</li>
+    </ul>
+
+    <h2>4. Your data, fair use and ownership</h2>
+    <ul>
+      <li><strong>Your data is yours.</strong> What you enter stays on your phone (see the <a href="https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k">Privacy Policy</a>). You are responsible for keeping backups: if you lose or reset your phone without a backup, we can’t recover your data.</li>
+      <li><strong>Fair use.</strong> Don’t copy, resell, reverse-engineer or modify the app, get around Steady+ access, or use it in a way that breaks the law or harms others.</li>
+      <li><strong>Our content.</strong> The app, its design, text, workouts, meal ideas and illustrations belong to <mark class="ph">[Publisher name]</mark> and are protected by copyright. You may use them for your own personal, non-commercial purposes.</li>
+      <li><strong>Trademarks.</strong> Ozempic® and Wegovy® are trademarks of Novo Nordisk A/S. Mounjaro® and Zepbound® are trademarks of Eli Lilly and Company. Apple Health is a trademark of Apple Inc. Steady isn’t affiliated with, endorsed by or sponsored by any of these companies.</li>
+      <li><strong>Feedback</strong> you send us may be used to improve Steady without any obligation to you.</li>
+    </ul>
+
+    <h2>5. Disclaimers and liability</h2>
+    <ul>
+      <li>Steady is provided “as is” and “as available”. As far as the law allows, we make no promise that it will be error-free, always available, or that it will help you reach or keep any weight.</li>
+      <li>As far as the law allows, we are not liable for indirect or consequential losses, or for decisions about your health, diet, medication or exercise that you make using the app. Our total liability to you is limited to the amount you paid for Steady+ in the 12 months before the claim.</li>
+      <li>Nothing in these terms limits liability that can’t legally be limited, such as for death or personal injury caused by negligence, or your statutory consumer rights.</li>
+      <li>If the app fails to work as described, you may tell Apple, and Apple may refund the purchase price. Apple has no other warranty obligation for Steady.</li>
+    </ul>
+
+    <h2>6. Ending, changes and law</h2>
+    <ul>
+      <li>You can stop using Steady at any time by deleting it; cancel Steady+ separately in your Apple ID settings. We may end your licence if you seriously break these terms.</li>
+      <li>We may update these terms. We’ll show the new date here and tell you in the app before important changes apply. Using Steady after that means you accept them.</li>
+      <li>These terms are governed by the laws of <mark class="ph">[Country/State]</mark>. If you live in the EU or UK, you also keep the protection of the mandatory laws where you live and can bring claims there.</li>
+      <li>If one part of these terms can’t be enforced, the rest still applies.</li>
+    </ul>
+
+    <h2>7. Contact</h2>
+    <p>Questions, support or complaints: <mark class="ph">[Publisher name]</mark> · <mark class="ph">[Postal address]</mark> · <mark class="ph">[Contact email]</mark></p>
+  </main>
+
+  <footer>Steady is a wellness tracker, not medical advice.</footer>
+</div>

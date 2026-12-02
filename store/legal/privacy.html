@@ -1,0 +1,168 @@
+<title>Steady Privacy Policy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How the Steady app handles your data: stored on your phone, no account, no ads, Apple Health read-only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Layout: one readable column (~68ch) under a slim brand header; tables for structured facts. */
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --ink: #1D2A26;
+    --muted: #5A6661;
+    --line: #E4E0D7;
+    --brand: #2F6B57;
+    --brand-soft: #DCEBE3;
+    --mark: #FBE7A6;
+    --mark-ink: #3B2C00;
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1513; --surface: #18201D; --ink: #E6ECE9; --muted: #9AA8A2; --line: #2A3531;
+      --brand: #6CC49F; --brand-soft: #1D3A2E; --mark: #5A4710; --mark-ink: #FFF3CC; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1513; --surface: #18201D; --ink: #E6ECE9; --muted: #9AA8A2; --line: #2A3531;
+    --brand: #6CC49F; --brand-soft: #1D3A2E; --mark: #5A4710; --mark-ink: #FFF3CC; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 64px;
+  }
+  .wrap { max-width: 44rem; margin: 0 auto; }
+  header.site { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.3px; color: var(--ink); text-decoration: none; }
+  .brand svg { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+  nav { display: flex; gap: 18px; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  nav a[aria-current="page"] { color: var(--brand); }
+  nav a:hover, nav a:focus-visible { color: var(--ink); }
+  h1 { font-size: clamp(30px, 6vw, 40px); line-height: 1.15; letter-spacing: -0.8px; margin: 36px 0 6px; text-wrap: balance; }
+  .meta { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+  h2 { font-size: 22px; letter-spacing: -0.3px; margin: 40px 0 10px; text-wrap: balance; }
+  p, ul { margin: 0 0 14px; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  a { color: var(--brand); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+  .summary { background: var(--brand-soft); border-radius: 16px; padding: 20px 22px; }
+  .summary h2 { margin-top: 0; }
+  .summary ul { margin-bottom: 0; }
+  .table-wrap { overflow-x: auto; margin: 6px 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  mark.ph { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#top" aria-label="Steady">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8A6E"/><stop offset="1" stop-color="#22574A"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><g transform="translate(0 12)"><rect x="160" y="505" width="704" height="170" rx="85" fill="#F6F4EF" fill-opacity="0.26"/><path d="M 200 360 C 330 360, 360 590, 470 590 L 735 590" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/><circle cx="790" cy="590" r="56" fill="#E9B949"/></g></svg>
+      Steady
+    </a>
+    <nav aria-label="Legal">
+      <a href="#top" aria-current="page">Privacy</a>
+      <a href="https://claude.ai/artifact/3pv1Jk27XDoGTaG4fND5fD">Terms</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective <mark class="ph">[Effective date]</mark> · Applies to the Steady app for iPhone</p>
+
+    <section class="summary" aria-labelledby="short">
+      <h2 id="short">The short version</h2>
+      <p>Steady keeps your information on your phone. We don’t run servers that receive your check-ins, and we can’t see them.</p>
+      <ul>
+        <li><strong>No account.</strong> You never give us your name, email or phone number to use Steady.</li>
+        <li><strong>Your data stays on your device.</strong> Weight, appetite, food noise, mood, protein, dose notes and workouts are stored only in the app on your phone.</li>
+        <li><strong>Apple Health is read-only and optional.</strong> If you connect it, Steady reads weight, steps and sleep. It never writes to Apple Health.</li>
+        <li><strong>No ads, no selling, no tracking.</strong> We never sell or rent your data, never use it for advertising, and never track you across other apps or websites.</li>
+        <li><strong>You control sharing.</strong> Data leaves your phone only when you choose to share a doctor report, a weekly recap image or a backup file.</li>
+      </ul>
+    </section>
+
+    <p>This policy is issued by <mark class="ph">[Publisher name]</mark> (“we”, “us”).</p>
+
+    <h2>What Steady stores on your phone</h2>
+    <p>Everything below is saved in the app’s private storage on your device. We do not receive a copy.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Information</th><th scope="col">Examples</th><th scope="col">Why the app uses it</th></tr></thead>
+        <tbody>
+          <tr><td>Profile</td><td>GLP-1 status, medication type, last dose date, weight before GLP-1, goal weight, units, main concern</td><td>Sets your keep zone, protein target and tips</td></tr>
+          <tr><td>Daily check-ins</td><td>Weight, appetite, food noise and mood ratings, protein eaten</td><td>Charts, early regain alerts, weekly plan and recap, insights</td></tr>
+          <tr><td>Dose log</td><td>Dose steps and notes you type</td><td>Before/after comparisons and the doctor report</td></tr>
+          <tr><td>Workouts</td><td>Which routines you finished, and when</td><td>Weekly strength goal</td></tr>
+          <tr><td>Apple Health data (if connected)</td><td>Weight, daily steps, hours asleep</td><td>Fills days you didn’t log; steps and sleep insights</td></tr>
+          <tr><td>Settings</td><td>Reminder times, vegetarian preference, strength level, workout sounds</td><td>Personalising the app</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Steady gives general wellness information. It is not a medical device and does not diagnose or treat any condition. It never tells you how to change a medication dose.</p>
+
+    <h2>Apple Health</h2>
+    <p>Connecting Apple Health is optional, and you choose which data types to allow on Apple’s permission screen.</p>
+    <ul>
+      <li><strong>What we read:</strong> body weight, step count and sleep analysis. Nothing else.</li>
+      <li><strong>What we write:</strong> nothing. Steady never adds to or changes your Apple Health data.</li>
+      <li><strong>How it’s used:</strong> only to fill in your Steady log, show steps and sleep averages, find patterns such as sleep and appetite, and add averages to your doctor report.</li>
+      <li><strong>Where it goes:</strong> it stays on your phone. We never send Apple Health data to our own servers or to anyone else, never use it for advertising or marketing, never sell it, and never use it to build a profile of you.</li>
+      <li><strong>iCloud:</strong> information read from Apple Health is kept in a part of the app’s storage that iOS never includes in iCloud or computer backups. We don’t store it in iCloud.</li>
+      <li><strong>Turning it off:</strong> switch off Apple Health in Steady’s Settings, which also deletes what Steady read from it, or remove access in iPhone Settings → Health → Data Access &amp; Devices → Steady.</li>
+    </ul>
+    <p>Information from Apple Health is kept separate from what you type. It appears in a doctor report you choose to share, but never in backup files: after a restore, Steady reads it from Apple Health again.</p>
+
+    <h2>Who else receives any data</h2>
+    <p>Only subscription handling involves other companies. None of them receive your health or check-in data.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Company</th><th scope="col">What they receive</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          <tr><td>Apple</td><td>Your purchase and payment, handled entirely by Apple under your Apple ID</td><td>To process Steady+ subscriptions, free trials, renewals and refunds</td></tr>
+          <tr><td>RevenueCat, Inc.</td><td>An anonymous app user ID, your purchase receipt and subscription status, device type, iOS version, country and IP address</td><td>To confirm whether Steady+ is active and restore purchases (<a href="https://www.revenuecat.com/privacy" rel="noopener">RevenueCat privacy policy</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>We never see your card details. We don’t use advertising networks or analytics tools.</p>
+    <p><strong>Sharing you start yourself.</strong> When you share a doctor report (PDF), a weekly recap image or a backup file, iPhone’s share sheet sends it where you choose: email, Messages, Files, iCloud Drive, social apps or another app. From then on, that service’s privacy terms apply. The recap image shows no weight unless you switch on “Show weight change”. Check who you send a report or backup to: they contain health information.</p>
+    <p><strong>Legal requests.</strong> We could only hand over data we hold, which is limited to what RevenueCat stores about your subscription. We would do so only when the law requires it.</p>
+
+    <h2>Reminders, backups and deleting your data</h2>
+    <ul>
+      <li><strong>Reminders</strong> are scheduled on your phone. No push service or server is involved, and you can turn them off in Steady’s Settings or iPhone Settings.</li>
+      <li><strong>Backups</strong> are files you create yourself in Settings → Backup. A backup holds your profile, check-ins, dose log, workouts and reminder settings. It never includes your subscription or anything read from Apple Health. Keep backup files private: they contain health information.</li>
+      <li><strong>Your phone’s own backup.</strong> If you back up your iPhone to iCloud or a computer, Apple may include Steady’s app data, except information read from Apple Health. That backup is controlled by you and Apple.</li>
+      <li><strong>Deleting your data:</strong> Settings → Delete all data removes everything from the app immediately. Deleting the app does the same. Backup files you saved elsewhere stay until you delete them.</li>
+      <li><strong>How long we keep data:</strong> we hold no copy of your check-ins. RevenueCat keeps subscription records for as long as needed for billing, tax and legal reasons.</li>
+    </ul>
+
+    <h2>Your rights</h2>
+    <p>Depending on where you live (for example the EU, UK, California, Washington or other US states with consumer health data laws), you can ask to access, correct, delete or get a copy of your personal data, and object to how it is used.</p>
+    <p>Your check-ins are on your phone, so you can see, edit, export and delete them yourself in the app at any time. For subscription records held by RevenueCat, email <mark class="ph">[Contact email]</mark> and we’ll help. We answer within 30 days, and we never treat you differently for using these rights.</p>
+    <p>Where EU/UK law applies, we process the little data we handle to provide the service you asked for (your subscription), and health data only with your explicit consent: you choose to enter it and to connect Apple Health. You can complain to your local data protection authority.</p>
+
+    <h2>Children</h2>
+    <p>Steady is for adults 18 and over. We don’t knowingly collect data from children.</p>
+
+    <h2>Security</h2>
+    <p>Your data is protected by your iPhone’s passcode, Face ID or Touch ID, and iOS encryption. Anyone who can unlock your phone can open Steady, so keep your passcode private.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If we change how Steady handles data, we’ll update this page and the date at the top, and tell you in the app before the change takes effect.</p>
+
+    <h2>Contact</h2>
+    <p><mark class="ph">[Publisher name]</mark> · <mark class="ph">[Postal address]</mark> · <mark class="ph">[Contact email]</mark></p>
+  </main>
+
+  <footer>Steady is a wellness tracker, not medical advice. Ozempic®, Wegovy®, Mounjaro® and Zepbound® are trademarks of their owners; Steady isn’t affiliated with them.</footer>
+</div>
