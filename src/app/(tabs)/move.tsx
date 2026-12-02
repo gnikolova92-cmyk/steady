@@ -70,7 +70,7 @@ export default function Move() {
                       borderWidth: isToday ? 2 : 1,
                       borderColor: did ? C.brand : isToday ? C.ink : C.line,
                     }}>
-                    <Text style={{ color: did ? C.onBrand : C.muted, fontWeight: '700' }}>{did ? '✓' : ''}</Text>
+                    <Text maxFontSizeMultiplier={1.3} style={{ color: did ? C.onBrand : C.muted, fontWeight: '700' }}>{did ? '✓' : ''}</Text>
                   </View>
                   <Text style={{ fontSize: 12, color: isToday ? C.ink : C.muted, fontWeight: isToday ? '700' : '400' }}>
                     {parseISODate(d).toLocaleDateString('en-US', { weekday: 'narrow' })}

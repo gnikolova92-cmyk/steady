@@ -106,6 +106,8 @@ export default function Paywall() {
               key={p.id}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
+              aria-checked={on}
+              accessibilityLabel={`${p.title}, ${p.price}${p.sub ? `, ${p.sub}` : ''}`}
               onPress={() => setPlan(p.id)}
               style={{
                 borderWidth: 2,
@@ -122,7 +124,7 @@ export default function Paywall() {
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 {p.badge && (
-                  <Text style={{ backgroundColor: C.gold, color: C.onGold, fontWeight: '800', fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>
+                  <Text maxFontSizeMultiplier={1.4} style={{ backgroundColor: C.gold, color: C.onGold, fontWeight: '800', fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>
                     {p.badge}
                   </Text>
                 )}

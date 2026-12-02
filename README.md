@@ -105,7 +105,6 @@ Code: `src/lib/subscription.ts` (pure, tested: plan wording, trial text, savings
 
 ## Next steps
 1. **Before submission** (needs the Apple Developer account): your own bundle ID in `app.json`, the RevenueCat setup above, published Privacy/Terms URLs, a development build tested on an iPhone, then `eas build --profile production` and `eas submit`.
-2. **Workout extras**: sound/haptic cue at the end of rests and holds, keep the screen awake during a workout.
-3. **Apple Health extras**: write Steady weigh-ins back to Health; Health Connect on Android.
-4. **Automatic iCloud backup** of the user's own entries (today backups are manual; Health data must stay out).
-5. **Android release**: set the main activity's `launchMode` to `singleTop` (RevenueCat recommends it), then Play Store listing.
+2. **Apple Health extras**: write Steady weigh-ins back to Health; Health Connect on Android.
+3. **Automatic iCloud backup** of the user's own entries (today backups are manual; Health data must stay out).
+4. **Android release**: set the main activity's `launchMode` to `singleTop` (RevenueCat recommends it), then Play Store listing.

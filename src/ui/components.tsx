@@ -60,6 +60,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      aria-pressed={selected}
       onPress={() => {
         tap();
         onPress();
@@ -95,12 +96,16 @@ export function Scale({
             key={n}
             accessibilityRole="button"
             accessibilityLabel={`${label} ${n}`}
+            accessibilityState={{ selected: value === n }}
+            aria-pressed={value === n}
             onPress={() => {
               tap();
               onChange(n);
             }}
             style={[s.dot, value === n && s.dotOn]}>
-            <Text style={[s.dotText, value === n && { color: C.onBrand }]}>{n}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={[s.dotText, value === n && { color: C.onBrand }]}>
+              {n}
+            </Text>
           </Pressable>
         ))}
       </View>

@@ -101,7 +101,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // Merge defaults so data saved by older versions gains new fields.
         setData({ ...EMPTY, ...saved, reminders: { ...DEFAULT_REMINDERS, ...saved.reminders }, healthSync: { enabled: !!saved.healthSync?.enabled } });
       })
-      .catch(() => {});
+      .catch(async () => {
+        // Saved data couldn't be read. Keep a copy before the app writes anything new over it,
+        // so it can be recovered instead of being lost silently.
+        try {
+          const raw = await AsyncStorage.getItem(KEY);
+          if (raw) await AsyncStorage.setItem(`${KEY}:unreadable:${Date.now()}`, raw);
+        } catch {
+          // nothing more we can do
+        }
+      });
     const cached = loadHealthCache().then(setHealthCache);
     Promise.all([own, cached]).finally(() => setReady(true));
   }, []);

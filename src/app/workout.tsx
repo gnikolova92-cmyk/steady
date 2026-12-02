@@ -117,6 +117,7 @@ export default function WorkoutPlayer() {
           <Pressable
             accessibilityRole="switch"
             accessibilityState={{ checked: soundOn }}
+            aria-checked={soundOn}
             accessibilityLabel="Workout sounds"
             onPress={() => updateProfile({ workoutSound: !soundOn })}
             hitSlop={12}

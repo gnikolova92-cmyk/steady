@@ -46,8 +46,10 @@ export function KeepZoneChart({
   const y = (v: number) => PAD_Y + (1 - (v - min) / (max - min)) * (H - PAD_Y * 2);
   const ticks = [zone.high, goalWeight, zone.low];
 
+  const fewPoints = pts.length < 3;
+
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityLabel="Weight trend chart with keep zone">
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="image" accessibilityLabel="Weight trend chart with keep zone">
       {w > 0 && (
         <Svg width={w} height={H}>
           <Rect x={PAD_L} y={y(zone.high)} width={plotW} height={y(zone.low) - y(zone.high)} fill={C.zone} rx={6} />
@@ -72,6 +74,9 @@ export function KeepZoneChart({
             return <Circle key={p.date} cx={x(p.date)} cy={y(v)} r={4} fill={out ? C.warn : C.brand} />;
           })}
         </Svg>
+      )}
+      {fewPoints && (
+        <Text style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>Your trend line appears after a few weigh-ins.</Text>
       )}
     </View>
   );

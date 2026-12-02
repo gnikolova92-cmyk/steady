@@ -188,7 +188,9 @@ function StepButton({ label, onPress }: { label: string; onPress: () => void }) 
         justifyContent: 'center',
         opacity: pressed ? 0.7 : 1,
       })}>
-      <Text style={{ color: C.brand, fontWeight: '800', fontSize: 16 }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ color: C.brand, fontWeight: '800', fontSize: 16 }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

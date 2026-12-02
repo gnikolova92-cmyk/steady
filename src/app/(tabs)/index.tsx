@@ -61,7 +61,10 @@ export default function Today() {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Stat value={`${streak}🔥`} label="day streak" />
           {off != null ? <Stat value={`${off}`} label="days off GLP-1" /> : <Stat value={profile.status === 'tapering' ? 'Tapering' : 'On'} label="GLP-1 status" />}
-          <Stat value={`${zone.low}–${zone.high}`} label={`keep zone (${profile.unit})`} />
+          <Stat
+            value={profile.unit === 'lb' ? `${Math.round(zone.low)}–${Math.round(zone.high)}` : `${zone.low}–${zone.high}`}
+            label={`keep zone (${profile.unit})`}
+          />
         </View>
 
         {alert && (
@@ -99,7 +102,7 @@ export default function Today() {
         {!reminders.asked && (
           <Card style={{ gap: 10, backgroundColor: C.brandSoft, borderColor: C.brandSoft }}>
             <H2>🔔 Want a daily nudge?</H2>
-            <Muted style={{ color: C.ink }}>People who check in daily spot regain weeks earlier. One reminder a day, plus your Monday plan.</Muted>
+            <Muted style={{ color: C.ink }}>A daily check-in is how Steady spots a trend early. One reminder a day, plus your Monday recap.</Muted>
             <Button label="Remind me at 8:00 am" onPress={() => applyReminders({ daily: true, hour: 8, minute: 0, weeklyPlan: true, streakSaver: true })} />
             <Button label="Not now" variant="ghost" onPress={() => applyReminders({})} />
             {denied && <DeniedNote />}
