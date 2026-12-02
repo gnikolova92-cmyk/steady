@@ -62,8 +62,8 @@ export function planReminders(settings: ReminderSettings, checkIns: CheckIn[], n
       weekday: MONDAY,
       hour: 9,
       minute: 0,
-      title: 'Your Keep Plan for this week',
-      body: 'New protein target, strength sessions and one focus. Takes a minute to read.',
+      title: 'Your week in review is ready',
+      body: 'See how last week went and your Keep Plan for this one. Takes a minute.',
     });
   }
 

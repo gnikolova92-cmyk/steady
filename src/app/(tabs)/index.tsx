@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { today } from '@/lib/dates.ts';
 import { checkInStreak, daysOffGlp, keepZone, regainAlert, weeklyPlan } from '@/lib/insights.ts';
+import { showRecapOnToday, weeklyRecap } from '@/lib/recap.ts';
 import { nextRoutine, routineMinutes, sessionsThisWeek } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Muted, Scale, s } from '@/ui/components';
@@ -12,7 +13,7 @@ import { DeniedNote, useReminderToggle } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
 
 export default function Today() {
-  const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending, workoutLog } = useStore();
+  const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending, workoutLog, recapDismissed, dismissRecap } = useStore();
   const date = today();
   const { reminders, apply: applyReminders, denied } = useReminderToggle();
 
@@ -36,6 +37,7 @@ export default function Today() {
   const strengthTarget = premium ? weeklyPlan(profile, checkInList, date).strengthSessions : 2;
   const strengthDone = sessionsThisWeek(workoutLog, date).length;
   const nextUp = nextRoutine(workoutLog, profile.strengthLevel ?? 1, premium);
+  const recap = weeklyRecap(profile, checkInList, workoutLog, date);
 
   function saveWeight() {
     const n = parseFloat(weight.replace(',', '.'));
@@ -70,6 +72,24 @@ export default function Today() {
                 <Button label="See what changed" onPress={() => router.push('/paywall')} />
               </>
             )}
+          </Card>
+        )}
+
+        {recap && showRecapOnToday(date, recap, recapDismissed) && (
+          <Card style={{ gap: 8, backgroundColor: C.brand, borderColor: C.brand }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: '#CFE6DA', fontSize: 13, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>{recap.title}</Text>
+                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>{recap.headline}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Hide weekly recap" onPress={() => dismissRecap(recap.weekStart)} hitSlop={12}>
+                <Text style={{ color: '#CFE6DA', fontSize: 18 }}>✕</Text>
+              </Pressable>
+            </View>
+            <Text style={{ color: '#fff', fontSize: 15 }}>{recap.highlights.slice(0, 3).join(' · ')}</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/recap')} hitSlop={8}>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, marginTop: 4 }}>See and share your week →</Text>
+            </Pressable>
           </Card>
         )}
 

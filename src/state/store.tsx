@@ -24,6 +24,8 @@ interface Persisted {
   workoutLog: WorkoutLogEntry[];
   /** Only the on/off setting. Health data itself is in the Caches-folder file, never here (see healthCache.ts). */
   healthSync: { enabled: boolean };
+  /** weekStart of the recap the user closed on Today */
+  recapDismissed: string | null;
 }
 
 const EMPTY: Persisted = {
@@ -34,6 +36,7 @@ const EMPTY: Persisted = {
   reminders: DEFAULT_REMINDERS,
   workoutLog: [],
   healthSync: { enabled: false },
+  recapDismissed: null,
 };
 
 interface Store extends Omit<Persisted, 'healthSync'> {
@@ -63,6 +66,7 @@ interface Store extends Omit<Persisted, 'healthSync'> {
   setReminders: (patch: Partial<ReminderSettings>) => void;
   logWorkout: (routineId: string) => void;
   setHealthEnabled: (enabled: boolean) => void;
+  dismissRecap: (weekStart: string) => void;
   /** Stores the result of a Health sync in the cache file. */
   applyHealthSync: (cache: HealthCache) => void;
   resetAll: () => void;
@@ -173,6 +177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReminders: (patch) => update((d) => ({ ...d, reminders: { ...d.reminders, ...patch } })),
       logWorkout: (routineId) =>
         update((d) => ({ ...d, workoutLog: [...d.workoutLog, { id: `${Date.now()}`, date, routineId }] })),
+      dismissRecap: (weekStart) => update((d) => ({ ...d, recapDismissed: weekStart })),
       setHealthEnabled: (enabled) => {
         update((d) => ({ ...d, healthSync: { enabled } }));
         if (!enabled) {

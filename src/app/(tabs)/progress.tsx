@@ -5,16 +5,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addDays, parseISODate, today } from '@/lib/dates.ts';
 import { healthAverages, sleepAppetiteInsight } from '@/lib/health.ts';
+import { weeklyRecap } from '@/lib/recap.ts';
 import { isLogged, proteinNoiseInsight, sevenDayAverage } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
-import { Card, Chip, H1, H2, Locked, Muted, s } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Locked, Muted, s } from '@/ui/components';
 import { KeepZoneChart } from '@/ui/KeepZoneChart';
 import { C, PAD } from '@/ui/theme';
 
 const FREE_DAYS = 7;
 
 export default function Progress() {
-  const { profile, checkInList, premium, health } = useStore();
+  const { profile, checkInList, premium, health, workoutLog } = useStore();
   const [range, setRange] = useState<7 | 30 | 90>(7);
   if (!profile) return null;
 
@@ -32,6 +33,7 @@ export default function Progress() {
   // Unlogged days in the editable window (last 7 days), newest first.
   const missing = Array.from({ length: FREE_DAYS }, (_, i) => addDays(date, -i)).filter((d) => !logged.has(d) && d !== date && d >= profile.createdAt);
   const openDay = (d: string) => router.push({ pathname: '/day', params: { date: d } });
+  const recap = weeklyRecap(profile, checkInList, workoutLog, date);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
@@ -69,6 +71,19 @@ export default function Progress() {
           </Card>
         ) : (
           <Locked title="Personal insights" body="See what actually drives your food noise and cravings — from your own data." onUnlock={() => router.push('/paywall')} />
+        )}
+
+        {recap && (
+          <Card style={{ gap: 8 }}>
+            <Muted style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.8 }}>Last week · {recap.title}</Muted>
+            <H2>{recap.headline}</H2>
+            {recap.highlights.map((h) => (
+              <Text key={h} style={{ color: C.ink, fontSize: 15 }}>
+                • {h}
+              </Text>
+            ))}
+            <Button label="Share your week" variant="ghost" onPress={() => router.push('/recap')} />
+          </Card>
         )}
 
         {hasHealth && (

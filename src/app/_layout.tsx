@@ -28,6 +28,7 @@ function RootStack() {
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
         <Stack.Screen name="protein" options={{ presentation: 'modal' }} />
         <Stack.Screen name="report" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="recap" options={{ presentation: 'modal' }} />
         <Stack.Screen name="day" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
         <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
