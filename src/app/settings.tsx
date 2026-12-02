@@ -12,6 +12,7 @@ import { LEVEL_LABEL, type Level } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
 import { Button, Card, Chip, H1, H2, Muted, s } from '@/ui/components';
 import { BackupCard } from '@/ui/BackupCard';
+import { SubscriptionCard } from '@/ui/SubscriptionCard';
 import { HealthCard } from '@/ui/HealthCard';
 import { ReminderSettings } from '@/ui/ReminderSettings';
 import { C, PAD } from '@/ui/theme';
@@ -32,7 +33,7 @@ const DOSE_AGO = [
 
 export default function Settings() {
   const store = useStore();
-  const { profile, premium } = store;
+  const { profile } = store;
   if (!profile) return null;
 
   function close() {
@@ -85,12 +86,7 @@ export default function Settings() {
 
         <BackupCard />
 
-        <Card style={{ gap: 8 }}>
-          <H2>Subscription</H2>
-          <Muted>{premium ? 'Steady+ is active.' : 'You’re on the free plan.'}</Muted>
-          {!premium && <Button label="See Steady+" onPress={() => router.push('/paywall')} />}
-          {premium && <Button label="Turn off Steady+ (dev)" variant="ghost" onPress={() => store.setPremium(false)} />}
-        </Card>
+        <SubscriptionCard />
 
         <DeleteCard />
 

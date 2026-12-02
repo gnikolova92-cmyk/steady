@@ -111,6 +111,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Stable, so RevenueCat's listener isn't re-registered on every data change.
+  const setPremium = useCallback((premium: boolean) => update((d) => (d.premium === premium ? d : { ...d, premium })), [update]);
+
   const store = useMemo<Store>(() => {
     const date = today();
     // What screens see: own entries + Apple Health weights on days without a typed weight.
@@ -166,7 +169,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           taper: [...d.taper, { ...s, id: `${Date.now()}` }].sort((a, b) => a.date.localeCompare(b.date)),
         })),
       removeTaperStep: (id) => update((d) => ({ ...d, taper: d.taper.filter((t) => t.id !== id) })),
-      setPremium: (premium) => update((d) => ({ ...d, premium })),
+      setPremium,
       setReminders: (patch) => update((d) => ({ ...d, reminders: { ...d.reminders, ...patch } })),
       logWorkout: (routineId) =>
         update((d) => ({ ...d, workoutLog: [...d.workoutLog, { id: `${Date.now()}`, date, routineId }] })),
@@ -188,7 +191,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update(() => EMPTY);
       },
     };
-  }, [data, ready, paywallPending, healthCache, update]);
+  }, [data, ready, paywallPending, healthCache, update, setPremium]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

@@ -1,18 +1,14 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PRIVACY_URL, TERMS_URL } from '@/config';
+import { planOptions, type PlanId } from '@/lib/subscription.ts';
+import { buy, loadPlans, purchaseMode, restore, type LoadedPlans } from '@/state/purchases';
 import { useStore } from '@/state/store';
 import { Button, H1, Muted, s } from '@/ui/components';
 import { C, PAD } from '@/ui/theme';
-
-type Plan = 'annual' | 'monthly';
-
-const PLANS: { id: Plan; title: string; price: string; sub: string; badge?: string }[] = [
-  { id: 'annual', title: 'Annual', price: '$49.99 / year', sub: '7-day free trial · $4.17/mo', badge: 'SAVE 58%' },
-  { id: 'monthly', title: 'Monthly', price: '$9.99 / month', sub: 'Cancel anytime' },
-];
 
 const BENEFITS = [
   'Early regain alerts before the scale gets away from you',
@@ -23,18 +19,59 @@ const BENEFITS = [
 
 export default function Paywall() {
   const { setPremium } = useStore();
-  const [plan, setPlan] = useState<Plan>('annual');
+  const [plans, setPlans] = useState<LoadedPlans | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [plan, setPlan] = useState<PlanId>('annual');
+  const [busy, setBusy] = useState<'buy' | 'restore' | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: 'info' | 'error' } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadPlans()
+      .then((p) => alive && setPlans(p))
+      .catch(() => alive && setLoadError(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const options = plans ? planOptions(plans.packages) : [];
+  const selected = options.find((o) => o.id === plan) ?? options[0];
 
   function close() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
   }
 
-  function purchase() {
-    // TODO: RevenueCat — Purchases.purchasePackage(offering.annual | offering.monthly),
-    // then set premium from the returned entitlement. Local flag only for now.
-    setPremium(true);
-    close();
+  async function purchase() {
+    if (!plans || !selected) return;
+    setBusy('buy');
+    setMessage(null);
+    const r = await buy(plans, selected.index);
+    setBusy(null);
+    if (r.status === 'purchased') {
+      // Live mode: PurchasesSync also hears this from RevenueCat; setting it here avoids a flicker.
+      setPremium(true);
+      close();
+    } else if (r.status === 'pending') {
+      setMessage({ text: 'Your purchase is waiting for approval (for example Ask to Buy). Steady+ unlocks as soon as it’s approved.', tone: 'info' });
+    } else if (r.status === 'error') {
+      setMessage({ text: r.message, tone: 'error' });
+    }
+  }
+
+  async function restorePurchases() {
+    setBusy('restore');
+    setMessage(null);
+    const r = await restore();
+    setBusy(null);
+    if ('error' in r) return setMessage({ text: r.error, tone: 'error' });
+    if (r.active) {
+      setPremium(true);
+      close();
+    } else {
+      setMessage({ text: 'No active Steady+ subscription was found for this Apple ID.', tone: 'info' });
+    }
   }
 
   return (
@@ -54,8 +91,14 @@ export default function Paywall() {
             </View>
           ))}
         </View>
-        {PLANS.map((p) => {
-          const on = plan === p.id;
+
+        {!plans && !loadError && <ActivityIndicator color={C.brand} style={{ marginVertical: 24 }} />}
+        {(loadError || (plans && options.length === 0)) && (
+          <Muted>Subscriptions couldn’t be loaded from the App Store. Check your connection and try again later.</Muted>
+        )}
+
+        {options.map((p) => {
+          const on = selected?.id === p.id;
           return (
             <Pressable
               key={p.id}
@@ -86,13 +129,30 @@ export default function Paywall() {
             </Pressable>
           );
         })}
+
+        {purchaseMode === 'preview' && (
+          <Muted style={{ fontSize: 12 }}>Preview: no payment is taken here. In the App Store version this button opens Apple’s purchase sheet.</Muted>
+        )}
       </ScrollView>
+
       <View style={{ padding: PAD, gap: 6 }}>
-        <Button label={plan === 'annual' ? 'Start 7-day free trial' : 'Subscribe'} onPress={purchase} />
-        <Muted style={{ fontSize: 12, textAlign: 'center' }}>
-          {plan === 'annual' ? 'Free for 7 days, then $49.99/year. ' : ''}Cancel anytime in Settings. Restore purchases · Terms · Privacy
-        </Muted>
+        {message && <Text style={{ color: message.tone === 'error' ? C.warn : C.brand, fontSize: 14, textAlign: 'center' }}>{message.text}</Text>}
+        <Button label={busy === 'buy' ? 'Opening the App Store…' : (selected?.cta ?? 'Subscribe')} onPress={purchase} disabled={!selected || busy != null} />
+        {selected && <Muted style={{ fontSize: 12, textAlign: 'center', lineHeight: 17 }}>{selected.legal}</Muted>}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18, paddingTop: 2 }}>
+          <LinkText label={busy === 'restore' ? 'Restoring…' : 'Restore purchases'} onPress={restorePurchases} disabled={busy != null} />
+          <LinkText label="Terms" onPress={() => Linking.openURL(TERMS_URL)} />
+          {PRIVACY_URL ? <LinkText label="Privacy" onPress={() => Linking.openURL(PRIVACY_URL as string)} /> : null}
+        </View>
       </View>
     </SafeAreaView>
+  );
+}
+
+function LinkText({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} disabled={disabled} hitSlop={8}>
+      <Text style={{ color: C.muted, fontSize: 13, textDecorationLine: 'underline', opacity: disabled ? 0.5 : 1 }}>{label}</Text>
+    </Pressable>
   );
 }

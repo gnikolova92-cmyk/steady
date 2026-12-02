@@ -81,9 +81,31 @@ Expo Go still opens the app, but with Apple Health switched off (the Settings ca
 
 The iOS bundle identifier is a placeholder (`com.steady.glp1` in `app.json`) — change it to your own reverse-domain ID before the first build.
 
+## Payments (RevenueCat)
+
+Steady+ is sold as two auto-renewing subscriptions through RevenueCat (`react-native-purchases` v11: v12 supports only Swift Package Manager on iOS, and the Apple Health library still needs CocoaPods).
+
+| Mode | When | What happens |
+| --- | --- | --- |
+| Live | iPhone/Android app with `EXPO_PUBLIC_REVENUECAT_*_KEY` set | Real App Store purchases, restore, Manage subscription; Steady+ follows the `steady_plus` entitlement, including renewals, expiry and refunds |
+| Preview | Web preview, or no key set | US list prices; "buying" unlocks Steady+ on the device only, labelled as preview |
+
+**One-time setup** (needs an Apple Developer account):
+
+1. **App Store Connect:** create the app with your bundle ID. Add a subscription group "Steady+" with `steady_plus_annual` ($49.99/year, introductory offer: free for 1 week) and `steady_plus_monthly` ($9.99/month). Sign the Paid Apps agreement and add tax and banking details, or products won't load.
+2. **RevenueCat:** create a project and an App Store app, and upload an In-App Purchase key from App Store Connect. Import the two products. Create the entitlement `steady_plus` with both products attached, and a default offering with `$rc_annual` and `$rc_monthly` packages.
+3. **Keys:** copy the public iOS SDK key into `.env` (see `.env.example`) and into EAS:
+   ```bash
+   npx eas-cli@latest env:create --name EXPO_PUBLIC_REVENUECAT_IOS_KEY --value <key> --environment development --environment production --visibility plaintext
+   ```
+   Do the same for `EXPO_PUBLIC_PRIVACY_URL` and `EXPO_PUBLIC_TERMS_URL` once the pages are published. The paywall hides the Privacy link until the URL is set; Terms falls back to Apple's standard licence.
+4. **Test:** build a development build, sign in with a Sandbox Apple ID on the iPhone (Settings → App Store → Sandbox Account), buy, then check restore, cancel and expiry. Sandbox renewals run fast (a year lasts about an hour). In Expo Go, a RevenueCat Test Store key gives simulated purchases.
+
+Code: `src/lib/subscription.ts` (pure, tested: plan wording, trial text, savings, entitlement check), `src/state/purchases.ts` (SDK calls), `src/state/PurchasesSync.tsx` (keeps Steady+ in sync), `src/app/paywall.tsx`, `src/ui/SubscriptionCard.tsx`.
+
 ## Next steps
-1. **RevenueCat**: replace the local `premium` flag (`src/state/store.tsx`, `src/app/paywall.tsx`) with real purchases and restore. This needs a development build (`npx eas-cli@latest build --profile development`).
-2. **Workout extras**: sound/haptic cue at the end of rests and holds, keep screen awake during a workout.
+1. **Before submission** (needs the Apple Developer account): your own bundle ID in `app.json`, the RevenueCat setup above, published Privacy/Terms URLs, a development build tested on an iPhone, then `eas build --profile production` and `eas submit`.
+2. **Workout extras**: sound/haptic cue at the end of rests and holds, keep the screen awake during a workout.
 3. **Apple Health extras**: write Steady weigh-ins back to Health; Health Connect on Android.
-4. **Automatic iCloud backup** (today backups are manual).
-5. App icon and splash screen, App Store screenshots, privacy label ("Data Not Collected").
+4. **Automatic iCloud backup** of the user's own entries (today backups are manual; Health data must stay out).
+5. **Android release**: set the main activity's `launchMode` to `singleTop` (RevenueCat recommends it), then Play Store listing.

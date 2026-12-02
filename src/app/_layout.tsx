@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { HealthAutoSync } from '@/state/HealthAutoSync';
+import { PurchasesSync } from '@/state/PurchasesSync';
 import { ReminderSync } from '@/state/ReminderSync';
 import { StoreProvider, useStore } from '@/state/store';
 import { C } from '@/ui/theme';
@@ -44,6 +45,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <ReminderSync />
       <HealthAutoSync />
+      <PurchasesSync />
       <RootStack />
     </StoreProvider>
   );
