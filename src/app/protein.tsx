@@ -17,14 +17,16 @@ import {
   type MealSlot,
 } from '@/lib/protein.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Locked, Muted, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, Card, Chip, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 type Tab = 'gap' | 'foods' | 'meals';
 const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as FoodCategory[];
 
 export default function ProteinGuide() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, todayCheckIn, addProtein, updateProfile, premium } = useStore();
   const [tab, setTab] = useState<Tab>('gap');
   const [variant, setVariant] = useState(0);
@@ -165,7 +167,7 @@ export default function ProteinGuide() {
 
       {toast && (
         <View pointerEvents="none" style={{ position: 'absolute', bottom: 32, left: PAD, right: PAD, alignItems: 'center' }}>
-          <Text style={{ backgroundColor: C.ink, color: '#fff', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: 'hidden', fontWeight: '600' }}>
+          <Text style={{ backgroundColor: C.ink, color: C.bg, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, overflow: 'hidden', fontWeight: '600' }}>
             {toast}
           </Text>
         </View>
@@ -175,6 +177,7 @@ export default function ProteinGuide() {
 }
 
 function AddButton({ grams, onPress }: { grams: number; onPress: () => void }) {
+  const C = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -193,6 +196,8 @@ function AddButton({ grams, onPress }: { grams: number; onPress: () => void }) {
 }
 
 function MealRow({ meal, open, onToggle, onLog }: { meal: Meal; open: boolean; onToggle: () => void; onLog: () => void }) {
+  const C = useColors();
+  const s = useStyles();
   const g = mealProtein(meal);
   return (
     <View style={{ gap: 8 }}>

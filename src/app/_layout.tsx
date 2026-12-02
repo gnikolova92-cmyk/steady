@@ -7,11 +7,12 @@ import { HealthAutoSync } from '@/state/HealthAutoSync';
 import { PurchasesSync } from '@/state/PurchasesSync';
 import { ReminderSync } from '@/state/ReminderSync';
 import { StoreProvider, useStore } from '@/state/store';
-import { C } from '@/ui/theme';
+import { useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
+  const C = useColors();
   const { ready, profile } = useStore();
 
   useEffect(() => {
@@ -43,7 +44,7 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <StoreProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ReminderSync />
       <HealthAutoSync />
       <PurchasesSync />

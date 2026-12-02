@@ -7,8 +7,8 @@ import { keepZone, suggestedProtein } from '@/lib/insights.ts';
 import type { Fear, GlpStatus, Medication, WeightUnit } from '@/lib/types.ts';
 import { useStore } from '@/state/store';
 import { BackupCard } from '@/ui/BackupCard';
-import { Button, Card, Chip, H1, Muted, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, Card, Chip, H1, Muted, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 const STATUS: { v: GlpStatus; label: string }[] = [
   { v: 'on', label: 'Still on it, planning to stop' },
@@ -38,6 +38,8 @@ const STOP_AGO = [
 const STEPS = 5;
 
 export default function Onboarding() {
+  const C = useColors();
+  const s = useStyles();
   const { setProfile, updateCheckIn } = useStore();
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<GlpStatus | null>(null);
@@ -206,6 +208,7 @@ export default function Onboarding() {
 }
 
 function PlanRow({ icon, title, body }: { icon: string; title: string; body: string }) {
+  const s = useStyles();
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>
       <Text style={{ fontSize: 24 }}>{icon}</Text>

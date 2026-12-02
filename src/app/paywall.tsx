@@ -7,8 +7,8 @@ import { PRIVACY_URL, TERMS_URL } from '@/config';
 import { planOptions, type PlanId } from '@/lib/subscription.ts';
 import { buy, loadPlans, purchaseMode, restore, type LoadedPlans } from '@/state/purchases';
 import { useStore } from '@/state/store';
-import { Button, H1, Muted, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, H1, Muted, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 const BENEFITS = [
   'Early regain alerts before the scale gets away from you',
@@ -18,6 +18,8 @@ const BENEFITS = [
 ];
 
 export default function Paywall() {
+  const C = useColors();
+  const s = useStyles();
   const { setPremium } = useStore();
   const [plans, setPlans] = useState<LoadedPlans | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -120,7 +122,7 @@ export default function Paywall() {
               </View>
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
                 {p.badge && (
-                  <Text style={{ backgroundColor: C.gold, color: '#fff', fontWeight: '800', fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>
+                  <Text style={{ backgroundColor: C.gold, color: C.onGold, fontWeight: '800', fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' }}>
                     {p.badge}
                   </Text>
                 )}
@@ -150,6 +152,7 @@ export default function Paywall() {
 }
 
 function LinkText({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const C = useColors();
   return (
     <Pressable accessibilityRole="link" onPress={onPress} disabled={disabled} hitSlop={8}>
       <Text style={{ color: C.muted, fontSize: 13, textDecorationLine: 'underline', opacity: disabled ? 0.5 : 1 }}>{label}</Text>

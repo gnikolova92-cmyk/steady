@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { today } from '@/lib/dates.ts';
@@ -10,11 +10,13 @@ import { initialPlayer, playerReducer, progress, secondsLeft, type PlayerAction,
 import { buildSteps, exercise, itemLabel, routine, sessionsThisWeek } from '@/lib/workouts.ts';
 import { success, useChime } from '@/state/feedback';
 import { useStore } from '@/state/store';
-import { Button, H1, Locked, Muted, s } from '@/ui/components';
+import { Button, H1, Locked, Muted, useStyles } from '@/ui/components';
 import { ExerciseFigure } from '@/ui/ExerciseFigure';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 export default function WorkoutPlayer() {
+  const C = useColors();
+  const s = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = routine(String(id));
   const { profile, checkInList, premium, workoutLog, logWorkout, updateProfile } = useStore();
@@ -30,8 +32,14 @@ export default function WorkoutPlayer() {
   const soundOn = profile?.workoutSound !== false;
   const chime = useChime(soundOn);
 
-  // The screen stays on for the whole workout.
-  useKeepAwake();
+  // The screen stays on for the whole workout (phone app only; browsers handle this themselves).
+  useEffect(() => {
+    if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+    activateKeepAwakeAsync('workout').catch(() => {});
+    return () => {
+      deactivateKeepAwake('workout').catch(() => {});
+    };
+  }, []);
 
   // A rest or hold that ran out on its own: chime + buzz so people can look away from the phone.
   useEffect(() => {

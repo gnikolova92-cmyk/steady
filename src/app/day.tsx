@@ -6,13 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { parseProteinInput, parseWeightInput } from '@/lib/backup.ts';
 import { addDays, parseISODate, today } from '@/lib/dates.ts';
 import { emptyCheckIn, useStore } from '@/state/store';
-import { Button, Card, H1, H2, Locked, Muted, Scale, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, Card, H1, H2, Locked, Muted, Scale, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 /** Free users can edit the same 7 days they can see in History. */
 const FREE_EDIT_DAYS = 7;
 
 export default function EditDay() {
+  const C = useColors();
+  const s = useStyles();
   const { date: param } = useLocalSearchParams<{ date: string }>();
   const { profile, checkIns, premium, updateCheckIn, deleteCheckIn } = useStore();
   const date = String(param ?? '');
@@ -171,6 +173,7 @@ export default function EditDay() {
 }
 
 function StepButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const C = useColors();
   return (
     <Pressable
       accessibilityRole="button"

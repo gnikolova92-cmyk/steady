@@ -4,11 +4,13 @@ import { Text, TextInput, View } from 'react-native';
 import { backupFileName, makeBackup, parseBackup, type ParseResult } from '@/lib/backup.ts';
 import { copyText, fileBackupSupported, pickBackupFile, shareBackupFile } from '@/state/backupIO';
 import { useStore } from '@/state/store';
-import { Button, Card, H2, Muted, s } from './components';
-import { C } from './theme';
+import { Button, Card, H2, Muted, useStyles } from './components';
+import { useColors } from './theme';
 
 /** Save / restore backups. `restoreOnly` is used on the first onboarding screen (new phone). */
 export function BackupCard({ restoreOnly = false }: { restoreOnly?: boolean }) {
+  const C = useColors();
+  const s = useStyles();
   const store = useStore();
   const [message, setMessage] = useState<string | null>(null);
   const [exported, setExported] = useState<string | null>(null);

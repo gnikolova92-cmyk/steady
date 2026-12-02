@@ -4,8 +4,8 @@ import { Switch, Text, View } from 'react-native';
 import { formatTime, type ReminderSettings as Settings } from '@/lib/reminders.ts';
 import { ensurePermission, notificationsSupported } from '@/state/notifications';
 import { useStore } from '@/state/store';
-import { Chip, Muted, s } from './components';
-import { C } from './theme';
+import { Chip, Muted, useStyles } from './components';
+import { useColors } from './theme';
 
 const TIMES: [number, number][] = [
   [7, 0],
@@ -39,6 +39,7 @@ export function useReminderToggle() {
 }
 
 export function DeniedNote() {
+  const C = useColors();
   return (
     <Text style={{ color: C.warn, fontSize: 14, lineHeight: 20 }}>
       Notifications are turned off for Steady. Turn them on in Settings → Notifications → Steady, then try again.
@@ -78,6 +79,8 @@ export function ReminderSettings() {
 }
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
+  const C = useColors();
+  const s = useStyles();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>

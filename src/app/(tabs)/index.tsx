@@ -9,11 +9,13 @@ import { showRecapOnToday, weeklyRecap } from '@/lib/recap.ts';
 import { nextRoutine, routineMinutes, sessionsThisWeek } from '@/lib/workouts.ts';
 import { tap } from '@/state/feedback';
 import { useStore } from '@/state/store';
-import { Button, Card, H1, H2, Muted, Scale, s } from '@/ui/components';
+import { Button, Card, H1, H2, Muted, Scale, useStyles } from '@/ui/components';
 import { DeniedNote, useReminderToggle } from '@/ui/ReminderSettings';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 export default function Today() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, todayCheckIn, checkInList, updateCheckIn, addProtein, premium, paywallPending, clearPaywallPending, workoutLog, recapDismissed, dismissRecap } = useStore();
   const date = today();
   const { reminders, apply: applyReminders, denied } = useReminderToggle();
@@ -80,16 +82,16 @@ export default function Today() {
           <Card style={{ gap: 8, backgroundColor: C.brand, borderColor: C.brand }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ color: '#CFE6DA', fontSize: 13, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>{recap.title}</Text>
-                <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>{recap.headline}</Text>
+                <Text style={{ color: C.onBrandMuted, fontSize: 13, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>{recap.title}</Text>
+                <Text style={{ color: C.onBrand, fontSize: 22, fontWeight: '800' }}>{recap.headline}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Hide weekly recap" onPress={() => dismissRecap(recap.weekStart)} hitSlop={12}>
-                <Text style={{ color: '#CFE6DA', fontSize: 18 }}>✕</Text>
+                <Text style={{ color: C.onBrandMuted, fontSize: 18 }}>✕</Text>
               </Pressable>
             </View>
-            <Text style={{ color: '#fff', fontSize: 15 }}>{recap.highlights.slice(0, 3).join(' · ')}</Text>
+            <Text style={{ color: C.onBrand, fontSize: 15 }}>{recap.highlights.slice(0, 3).join(' · ')}</Text>
             <Pressable accessibilityRole="button" onPress={() => router.push('/recap')} hitSlop={8}>
-              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, marginTop: 4 }}>See and share your week →</Text>
+              <Text style={{ color: C.onBrand, fontWeight: '800', fontSize: 16, marginTop: 4 }}>See and share your week →</Text>
             </Pressable>
           </Card>
         )}
@@ -181,6 +183,7 @@ export default function Today() {
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
+  const C = useColors();
   return (
     <Card style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 10, alignItems: 'center', gap: 2 }}>
       <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }} numberOfLines={1} adjustsFontSizeToFit>

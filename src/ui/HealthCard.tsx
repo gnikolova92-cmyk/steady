@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 
 import { useHealthSync } from '@/state/useHealthSync';
-import { Button, Card, H2, Muted, s } from './components';
-import { C } from './theme';
+import { Button, Card, H2, Muted, useStyles } from './components';
+import { useColors } from './theme';
 
 const NOT_HERE: Record<string, string> = {
   'not-iphone': 'Apple Health connects in the iPhone app.',
@@ -12,6 +12,8 @@ const NOT_HERE: Record<string, string> = {
 };
 
 export function HealthCard() {
+  const C = useColors();
+  const s = useStyles();
   const { availability, enabled, lastSync, syncing, error, sync, connect, disconnect } = useHealthSync();
   const [result, setResult] = useState<string | null>(null);
 

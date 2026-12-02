@@ -8,13 +8,15 @@ import { healthAverages, sleepAppetiteInsight } from '@/lib/health.ts';
 import { weeklyRecap } from '@/lib/recap.ts';
 import { isLogged, proteinNoiseInsight, sevenDayAverage } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Locked, Muted, s } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
 import { KeepZoneChart } from '@/ui/KeepZoneChart';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 const FREE_DAYS = 7;
 
 export default function Progress() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, checkInList, premium, health, workoutLog } = useStore();
   const [range, setRange] = useState<7 | 30 | 90>(7);
   if (!profile) return null;

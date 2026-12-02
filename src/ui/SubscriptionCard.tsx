@@ -5,9 +5,10 @@ import { Text } from 'react-native';
 import { manageSubscription, purchaseMode, restore } from '@/state/purchases';
 import { useStore } from '@/state/store';
 import { Button, Card, H2, Muted } from './components';
-import { C } from './theme';
+import { useColors } from './theme';
 
 export function SubscriptionCard() {
+  const C = useColors();
   const { premium, setPremium } = useStore();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);

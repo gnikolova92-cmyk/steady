@@ -8,13 +8,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { today } from '@/lib/dates.ts';
 import { weeklyRecap } from '@/lib/recap.ts';
 import { useStore } from '@/state/store';
-import { Button, H1, Muted, s } from '@/ui/components';
+import { Button, H1, Muted, useStyles } from '@/ui/components';
 import { CARD_H, CARD_W, RecapShareCard } from '@/ui/RecapShareCard';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 const canShare = Platform.OS === 'ios' || Platform.OS === 'android';
 
 export default function RecapScreen() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, checkInList, workoutLog } = useStore();
   const [showChange, setShowChange] = useState(false);
   const [busy, setBusy] = useState(false);

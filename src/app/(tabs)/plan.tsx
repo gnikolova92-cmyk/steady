@@ -6,10 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { parseISODate, today } from '@/lib/dates.ts';
 import { weeklyPlan } from '@/lib/insights.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, H1, H2, Locked, Muted, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, Card, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 export default function Plan() {
+  const C = useColors();
+  const s = useStyles();
   const store = useStore();
   const { profile, checkInList, premium, taper } = store;
   const [dose, setDose] = useState('');
@@ -87,6 +89,7 @@ export default function Plan() {
 }
 
 function Row({ icon, text }: { icon: string; text: string }) {
+  const s = useStyles();
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       <Text style={{ fontSize: 20 }}>{icon}</Text>

@@ -5,7 +5,7 @@ import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native
 import { addDays, daysBetween } from '@/lib/dates.ts';
 import { keepZone } from '@/lib/insights.ts';
 import type { CheckIn } from '@/lib/types.ts';
-import { C } from './theme';
+import { useColors } from './theme';
 
 const H = 200;
 const PAD_L = 36;
@@ -24,6 +24,7 @@ export function KeepZoneChart({
   endDate: string;
   days: number;
 }) {
+  const C = useColors();
   const [w, setW] = useState(0);
   const start = addDays(endDate, -(days - 1));
   const pts = checkIns.filter((c) => c.weight != null && c.date >= start && c.date <= endDate);

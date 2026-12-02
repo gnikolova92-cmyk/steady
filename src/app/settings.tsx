@@ -10,12 +10,12 @@ import { MEDICATION_LABEL } from '@/lib/report.ts';
 import type { GlpStatus, Medication, Profile } from '@/lib/types.ts';
 import { LEVEL_LABEL, type Level } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Muted, s } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Muted, useStyles } from '@/ui/components';
 import { BackupCard } from '@/ui/BackupCard';
 import { SubscriptionCard } from '@/ui/SubscriptionCard';
 import { HealthCard } from '@/ui/HealthCard';
 import { ReminderSettings } from '@/ui/ReminderSettings';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 const STATUS: { v: GlpStatus; label: string }[] = [
   { v: 'on', label: 'Still on it' },
@@ -32,6 +32,8 @@ const DOSE_AGO = [
 ];
 
 export default function Settings() {
+  const C = useColors();
+  const s = useStyles();
   const store = useStore();
   const { profile } = store;
   if (!profile) return null;
@@ -125,6 +127,8 @@ function NumberField({
   onSave: (n: number) => void;
   errorText: string;
 }) {
+  const C = useColors();
+  const s = useStyles();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
   function commit() {
@@ -223,6 +227,8 @@ function ProteinCard({ profile }: { profile: Profile }) {
 }
 
 function MedicationCard({ profile }: { profile: Profile }) {
+  const C = useColors();
+  const s = useStyles();
   const { updateProfile } = useStore();
   const t = today();
   const [dateDraft, setDateDraft] = useState<string | null>(null);

@@ -2,21 +2,25 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { tap } from '@/state/feedback';
-import { C, PAD, R } from './theme';
+import { DARK, LIGHT, PAD, R, type Palette, useColors } from './theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const s = useStyles();
   return <View style={[s.card, style]}>{children}</View>;
 }
 
 export function H1({ children }: { children: ReactNode }) {
+  const s = useStyles();
   return <Text style={s.h1}>{children}</Text>;
 }
 
 export function H2({ children }: { children: ReactNode }) {
+  const s = useStyles();
   return <Text style={s.h2}>{children}</Text>;
 }
 
 export function Muted({ children, style }: { children: ReactNode; style?: object }) {
+  const s = useStyles();
   return <Text style={[s.muted, style]}>{children}</Text>;
 }
 
@@ -31,6 +35,8 @@ export function Button({
   variant?: 'primary' | 'ghost';
   disabled?: boolean;
 }) {
+  const C = useColors();
+  const s = useStyles();
   const primary = variant === 'primary';
   return (
     <Pressable
@@ -48,6 +54,8 @@ export function Button({
 }
 
 export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const C = useColors();
+  const s = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -57,7 +65,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
         onPress();
       }}
       style={[s.chip, selected && s.chipOn]}>
-      <Text style={[s.chipText, selected && { color: '#fff' }]}>{label}</Text>
+      <Text style={[s.chipText, selected && { color: C.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -76,6 +84,8 @@ export function Scale({
   low: string;
   high: string;
 }) {
+  const C = useColors();
+  const s = useStyles();
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
@@ -90,7 +100,7 @@ export function Scale({
               onChange(n);
             }}
             style={[s.dot, value === n && s.dotOn]}>
-            <Text style={[s.dotText, value === n && { color: '#fff' }]}>{n}</Text>
+            <Text style={[s.dotText, value === n && { color: C.onBrand }]}>{n}</Text>
           </Pressable>
         ))}
       </View>
@@ -103,6 +113,8 @@ export function Scale({
 }
 
 export function Locked({ title, body, onUnlock }: { title: string; body: string; onUnlock: () => void }) {
+  const C = useColors();
+  const s = useStyles();
   return (
     <Card style={{ backgroundColor: C.brandSoft, gap: 8 }}>
       <Text style={s.h2}>🔒 {title}</Text>
@@ -112,7 +124,8 @@ export function Locked({ title, body, onUnlock }: { title: string; body: string;
   );
 }
 
-export const s = StyleSheet.create({
+function makeStyles(C: Palette) {
+  return StyleSheet.create({
   card: { backgroundColor: C.card, borderRadius: R, padding: PAD, borderWidth: 1, borderColor: C.line },
   h1: { fontSize: 28, fontWeight: '700', color: C.ink, letterSpacing: -0.5 },
   h2: { fontSize: 18, fontWeight: '700', color: C.ink },
@@ -121,7 +134,7 @@ export const s = StyleSheet.create({
   btn: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 20, alignItems: 'center' },
   btnPrimary: { backgroundColor: C.brand },
   btnGhost: { backgroundColor: 'transparent' },
-  btnText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  btnText: { color: C.onBrand, fontSize: 17, fontWeight: '700' },
   chip: {
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -156,3 +169,11 @@ export const s = StyleSheet.create({
     color: C.ink,
   },
 });
+}
+
+const STYLES = { light: makeStyles(LIGHT), dark: makeStyles(DARK) };
+
+/** Shared text, card, button and input styles for the current appearance. */
+export function useStyles() {
+  return useColors() === DARK ? STYLES.dark : STYLES.light;
+}

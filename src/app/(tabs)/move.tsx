@@ -19,11 +19,13 @@ import {
   type Routine,
 } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Muted, s } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Muted, useStyles } from '@/ui/components';
 import { ExerciseFigure } from '@/ui/ExerciseFigure';
-import { C, PAD } from '@/ui/theme';
+import { PAD, useColors } from '@/ui/theme';
 
 export default function Move() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, checkInList, premium, workoutLog, updateProfile } = useStore();
   const [openEx, setOpenEx] = useState<string | null>(null);
   const [openRoutine, setOpenRoutine] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export default function Move() {
                       borderWidth: isToday ? 2 : 1,
                       borderColor: did ? C.brand : isToday ? C.ink : C.line,
                     }}>
-                    <Text style={{ color: did ? '#fff' : C.muted, fontWeight: '700' }}>{did ? '✓' : ''}</Text>
+                    <Text style={{ color: did ? C.onBrand : C.muted, fontWeight: '700' }}>{did ? '✓' : ''}</Text>
                   </View>
                   <Text style={{ fontSize: 12, color: isToday ? C.ink : C.muted, fontWeight: isToday ? '700' : '400' }}>
                     {parseISODate(d).toLocaleDateString('en-US', { weekday: 'narrow' })}

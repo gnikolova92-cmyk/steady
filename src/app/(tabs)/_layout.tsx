@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Text, type ColorValue } from 'react-native';
 
-import { C } from '@/ui/theme';
+import { useColors } from '@/ui/theme';
 
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
@@ -9,6 +9,7 @@ const icon = (glyph: string) =>
   };
 
 export default function TabsLayout() {
+  const C = useColors();
   return (
     <Tabs
       screenOptions={{

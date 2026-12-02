@@ -3,13 +3,14 @@ import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Rect } from 'react-native-svg';
 
 import type { Exercise, Pose, Pt } from '@/lib/workouts.ts';
-import { C } from './theme';
+import { useColors } from './theme';
 
 /**
  * Stick figure for an exercise. When `animate` is on it alternates between the
  * start and end pose, so people can see the movement without video.
  */
 export function ExerciseFigure({ ex, size = 140, animate = true }: { ex: Exercise; size?: number; animate?: boolean }) {
+  const C = useColors();
   const [frame, setFrame] = useState(0);
   const moves = ex.poses[0] !== ex.poses[1] && JSON.stringify(ex.poses[0]) !== JSON.stringify(ex.poses[1]);
 
@@ -36,7 +37,8 @@ export function ExerciseFigure({ ex, size = 140, animate = true }: { ex: Exercis
 }
 
 function Limbs({ p, side }: { p: Pose; side: 'A' | 'B' }) {
-  const color = side === 'A' ? C.ink : '#9AA59F';
+  const C = useColors();
+  const color = side === 'A' ? C.ink : C.limbBack;
   const arm: Pt[] = side === 'A' ? [p.neck, p.elbowA, p.handA] : [p.neck, p.elbowB, p.handB];
   const leg: Pt[] = side === 'A' ? [p.hip, p.kneeA, p.footA] : [p.hip, p.kneeB, p.footB];
   const pts = (xs: Pt[]) => xs.map(([x, y]) => `${x},${y}`).join(' ');
@@ -49,6 +51,7 @@ function Limbs({ p, side }: { p: Pose; side: 'A' | 'B' }) {
 }
 
 function Props({ props, pose }: { props: Exercise['props']; pose: Pose }) {
+  const C = useColors();
   return (
     <>
       {props.includes('mat') && <Rect x={4} y={90} width={92} height={2.5} rx={1} fill={C.brandSoft} />}

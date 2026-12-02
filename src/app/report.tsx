@@ -9,14 +9,16 @@ import { parseISODate, today } from '@/lib/dates.ts';
 import { buildReport, delta } from '@/lib/report.ts';
 import { reportHtml } from '@/lib/reportHtml.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, H1, H2, Locked, Muted, s } from '@/ui/components';
-import { C, PAD } from '@/ui/theme';
+import { Button, Card, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
+import { PAD, useColors } from '@/ui/theme';
 
 const short = (d: string) => parseISODate(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const n = (v: number | null, suffix = '') => (v == null ? '—' : `${v}${suffix}`);
 const canExport = Platform.OS === 'ios' || Platform.OS === 'android';
 
 export default function DoctorReport() {
+  const C = useColors();
+  const s = useStyles();
   const { profile, checkInList, taper, premium, workoutLog, health } = useStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +137,7 @@ export default function DoctorReport() {
 }
 
 function Row({ k, v }: { k: string; v: string }) {
+  const C = useColors();
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>
       <Text style={{ color: C.muted, width: 104, fontSize: 15 }}>{k}</Text>
@@ -144,6 +147,7 @@ function Row({ k, v }: { k: string; v: string }) {
 }
 
 function Tile({ value, label }: { value: string; label: string }) {
+  const C = useColors();
   return (
     <Card style={{ flex: 1, gap: 2 }}>
       <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>{value}</Text>
@@ -153,6 +157,7 @@ function Tile({ value, label }: { value: string; label: string }) {
 }
 
 function TableRow({ cells, head }: { cells: string[]; head?: boolean }) {
+  const C = useColors();
   return (
     <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 6 }}>
       {cells.map((c, i) => (
