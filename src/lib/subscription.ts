@@ -131,6 +131,24 @@ export function hasPremium(active: { productId: string; isActive: boolean }[] | 
   return !!active?.some((a) => a.isActive && PRODUCT_IDS.includes(a.productId));
 }
 
+/**
+ * Per-month figure written in the same style as Apple's display price, so the
+ * paywall never mixes "$49.99" with "4,17 US$" when the phone's region formats
+ * money differently from the App Store storefront. Null if the price has no
+ * recognisable number.
+ */
+export function monthlyLike(displayPrice: string, yearPrice: number): string | null {
+  if (!(yearPrice > 0)) return null;
+  const m = displayPrice.match(/\d[\d\s.,\u00a0\u202f']*/);
+  if (!m) return null;
+  const num = m[0].replace(/[\s\u00a0\u202f]+$/, '');
+  const dec = num.match(/([.,])(\d{1,2})$/);
+  const digits = dec ? dec[2].length : 0;
+  let out = (Math.round((yearPrice / 12) * 10 ** digits) / 10 ** digits).toFixed(digits);
+  if (dec) out = out.replace('.', dec[1]);
+  return displayPrice.replace(num, out);
+}
+
 /** "$4.17" for $49.99/year — the per-month figure shown under the annual plan. */
 export function monthlyEquivalent(yearPrice: number, currency: string, locale?: string): string | null {
   if (!(yearPrice > 0)) return null;

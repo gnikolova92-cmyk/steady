@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PREVIEW_PACKAGES, hasPremium, monthlyEquivalent, planOptions, savingsPercent, trialText, type PackageLike } from './subscription.ts';
+import { PREVIEW_PACKAGES, hasPremium, monthlyEquivalent, monthlyLike, planOptions, savingsPercent, trialText, type PackageLike } from './subscription.ts';
 
 test('trial wording', () => {
   assert.equal(trialText({ price: 0, priceString: '$0', cycles: 1, periodUnit: 'WEEK', periodNumberOfUnits: 1 }), '7-day free trial');
@@ -52,4 +52,13 @@ test('monthly equivalent of a yearly price', () => {
   assert.equal(monthlyEquivalent(49.99, 'USD', 'en-US'), '$4.17');
   assert.equal(monthlyEquivalent(0, 'USD', 'en-US'), null);
   assert.equal(monthlyEquivalent(49.99, 'NOT-A-CURRENCY', 'en-US'), null);
+});
+
+test('per-month price follows the App Store display price style', () => {
+  assert.equal(monthlyLike('$49.99', 49.99), '$4.17');
+  assert.equal(monthlyLike('49,99 €', 49.99), '4,17 €');
+  assert.equal(monthlyLike('US$49.99', 49.99), 'US$4.17');
+  assert.equal(monthlyLike('¥7,000', 7000), '¥583');
+  assert.equal(monthlyLike('£49.99', 0), null);
+  assert.equal(monthlyLike('free', 49.99), null);
 });

@@ -2,7 +2,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { AppState, Linking, Platform } from 'react-native';
 
 import { MANAGE_SUBSCRIPTIONS_URL } from '@/config';
-import { ANNUAL_ID, PREVIEW_PACKAGES, PRODUCT_IDS, hasPremium, monthlyEquivalent, type PackageLike } from '@/lib/subscription.ts';
+import { ANNUAL_ID, PREVIEW_PACKAGES, PRODUCT_IDS, hasPremium, monthlyEquivalent, monthlyLike, type PackageLike } from '@/lib/subscription.ts';
 
 type IAP = typeof import('expo-iap');
 type Purchase = import('expo-iap').Purchase;
@@ -116,7 +116,7 @@ function toPackage(p: ProductSubscription): PackageLike {
       price,
       priceString: p.displayPrice,
       currencyCode: p.currency,
-      pricePerMonthString: annual ? monthlyEquivalent(price, p.currency) : p.displayPrice,
+      pricePerMonthString: annual ? (monthlyLike(p.displayPrice, price) ?? monthlyEquivalent(price, p.currency)) : p.displayPrice,
       introPrice: freeTrial
         ? {
             price: 0,
