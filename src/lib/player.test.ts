@@ -32,6 +32,7 @@ test('rep exercise waits for Done, then rest counts down by itself', () => {
   assert.equal(secondsLeft(s), 20);
   s = run(s, { type: 'tick', now: 90_000 });
   assert.equal(s.i, 2, 'rest ended, on to plank');
+  assert.equal(s.autoAdvances, 1, 'rest running out counts as an automatic advance');
 });
 
 test('timed exercise waits for Start, pauses and resumes, then finishes', () => {
@@ -59,6 +60,7 @@ test('start is ignored on rep exercises and done state is final', () => {
   assert.equal(s.endsAt, null);
   const done = run(initialPlayer(steps, 0), { type: 'next', now: 0 }, { type: 'next', now: 0 }, { type: 'next', now: 0 });
   assert.equal(done.done, true);
+  assert.equal(done.autoAdvances, 0, 'tapping through never counts');
   assert.equal(run(done, { type: 'back', now: 0 }).done, true);
 });
 

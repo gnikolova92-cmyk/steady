@@ -69,6 +69,19 @@ export default function Settings() {
               thumbColor="#fff"
             />
           </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.label}>Workout sounds</Text>
+              <Muted style={{ fontSize: 13 }}>A chime when a rest or hold ends (follows the silent switch)</Muted>
+            </View>
+            <Switch
+              accessibilityLabel="Workout sounds"
+              value={profile.workoutSound !== false}
+              onValueChange={(v) => store.updateProfile({ workoutSound: v })}
+              trackColor={{ true: C.brand, false: C.line }}
+              thumbColor="#fff"
+            />
+          </View>
           <Text style={s.label}>Strength level</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {([1, 2, 3] as Level[]).map((l) => (

@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { today } from '@/lib/dates.ts';
 import { weeklyPlan } from '@/lib/insights.ts';
 import { initialPlayer, playerReducer, progress, secondsLeft, type PlayerAction, type PlayerState } from '@/lib/player.ts';
 import { buildSteps, exercise, itemLabel, routine, sessionsThisWeek } from '@/lib/workouts.ts';
+import { success, useChime } from '@/state/feedback';
 import { useStore } from '@/state/store';
 import { Button, H1, Locked, Muted, s } from '@/ui/components';
 import { ExerciseFigure } from '@/ui/ExerciseFigure';
@@ -15,7 +17,7 @@ import { C, PAD } from '@/ui/theme';
 export default function WorkoutPlayer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = routine(String(id));
-  const { profile, checkInList, premium, workoutLog, logWorkout } = useStore();
+  const { profile, checkInList, premium, workoutLog, logWorkout, updateProfile } = useStore();
   const steps = useMemo(() => (r ? buildSteps(r) : []), [r]);
   const [state, dispatch] = useReducer(
     (st: PlayerState, a: PlayerAction) => playerReducer(steps, st, a),
@@ -25,6 +27,18 @@ export default function WorkoutPlayer() {
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [showTip, setShowTip] = useState(false);
   const logged = useRef(false);
+  const soundOn = profile?.workoutSound !== false;
+  const chime = useChime(soundOn);
+
+  // The screen stays on for the whole workout.
+  useKeepAwake();
+
+  // A rest or hold that ran out on its own: chime + buzz so people can look away from the phone.
+  useEffect(() => {
+    if (state.autoAdvances === 0) return;
+    chime();
+    success();
+  }, [state.autoAdvances, chime]);
 
   // Drive countdowns.
   useEffect(() => {
@@ -38,6 +52,7 @@ export default function WorkoutPlayer() {
     if (state.done && r && !logged.current) {
       logged.current = true;
       logWorkout(r.id);
+      success();
     }
   }, [state.done, r, logWorkout]);
 
@@ -91,6 +106,15 @@ export default function WorkoutPlayer() {
           <Muted style={{ fontSize: 14 }}>
             {r.name} · Round {step.round} of {r.rounds}
           </Muted>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: soundOn }}
+            accessibilityLabel="Workout sounds"
+            onPress={() => updateProfile({ workoutSound: !soundOn })}
+            hitSlop={12}
+            style={{ marginLeft: 'auto', marginRight: 18 }}>
+            <Text style={{ fontSize: 18, color: C.muted }}>{soundOn ? '🔔' : '🔕'}</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={confirmQuit ? 'Tap again to end workout' : 'End workout'}

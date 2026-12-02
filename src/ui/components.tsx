@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { tap } from '@/state/feedback';
 import { C, PAD, R } from './theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -51,7 +52,10 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      onPress={onPress}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
       style={[s.chip, selected && s.chipOn]}>
       <Text style={[s.chipText, selected && { color: '#fff' }]}>{label}</Text>
     </Pressable>
@@ -81,7 +85,10 @@ export function Scale({
             key={n}
             accessibilityRole="button"
             accessibilityLabel={`${label} ${n}`}
-            onPress={() => onChange(n)}
+            onPress={() => {
+              tap();
+              onChange(n);
+            }}
             style={[s.dot, value === n && s.dotOn]}>
             <Text style={[s.dotText, value === n && { color: '#fff' }]}>{n}</Text>
           </Pressable>

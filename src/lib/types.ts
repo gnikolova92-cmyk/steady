@@ -19,6 +19,8 @@ export interface Profile {
   vegetarian?: boolean;
   /** Strength workout level: 1 beginner, 2 regular, 3 strong */
   strengthLevel?: 1 | 2 | 3;
+  /** Chime when a rest or hold ends (default on) */
+  workoutSound?: boolean;
   createdAt: string;
 }
 

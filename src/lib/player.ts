@@ -16,6 +16,8 @@ export interface PlayerState {
   pausedLeft: number | null;
   now: number;
   done: boolean;
+  /** Counts countdowns that ran out by themselves (rest or hold) — the screen plays a cue on each. */
+  autoAdvances: number;
 }
 
 export type PlayerAction =
@@ -27,13 +29,13 @@ export type PlayerAction =
   | { type: 'resume'; now: number };
 
 export function initialPlayer(steps: Step[], now: number): PlayerState {
-  return enter(steps, 0, now);
+  return enter(steps, 0, now, 0);
 }
 
-function enter(steps: Step[], i: number, now: number): PlayerState {
-  if (i >= steps.length) return { i: steps.length, endsAt: null, pausedLeft: null, now, done: true };
+function enter(steps: Step[], i: number, now: number, autoAdvances: number): PlayerState {
+  if (i >= steps.length) return { i: steps.length, endsAt: null, pausedLeft: null, now, done: true, autoAdvances };
   const step = steps[i];
-  return { i, endsAt: step.kind === 'rest' ? now + step.seconds * 1000 : null, pausedLeft: null, now, done: false };
+  return { i, endsAt: step.kind === 'rest' ? now + step.seconds * 1000 : null, pausedLeft: null, now, done: false, autoAdvances };
 }
 
 export function playerReducer(steps: Step[], s: PlayerState, a: PlayerAction): PlayerState {
@@ -41,12 +43,12 @@ export function playerReducer(steps: Step[], s: PlayerState, a: PlayerAction): P
   const step = steps[s.i];
   switch (a.type) {
     case 'next':
-      return enter(steps, s.i + 1, a.now);
+      return enter(steps, s.i + 1, a.now, s.autoAdvances);
     case 'back': {
       // Back goes to the previous exercise, skipping the rest in between.
       let j = s.i - 1;
       while (j > 0 && steps[j].kind !== 'exercise') j--;
-      return enter(steps, Math.max(0, j), a.now);
+      return enter(steps, Math.max(0, j), a.now, s.autoAdvances);
     }
     case 'start':
       if (step.kind === 'exercise' && step.item.seconds && s.endsAt == null && s.pausedLeft == null) {
@@ -54,7 +56,7 @@ export function playerReducer(steps: Step[], s: PlayerState, a: PlayerAction): P
       }
       return s;
     case 'tick':
-      if (s.endsAt != null && a.now >= s.endsAt) return enter(steps, s.i + 1, a.now);
+      if (s.endsAt != null && a.now >= s.endsAt) return enter(steps, s.i + 1, a.now, s.autoAdvances + 1);
       return { ...s, now: a.now };
     case 'pause':
       return s.endsAt == null ? s : { ...s, endsAt: null, pausedLeft: Math.max(0, s.endsAt - a.now), now: a.now };

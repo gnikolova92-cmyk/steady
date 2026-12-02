@@ -7,6 +7,7 @@ import { today } from '@/lib/dates.ts';
 import { checkInStreak, daysOffGlp, keepZone, regainAlert, weeklyPlan } from '@/lib/insights.ts';
 import { showRecapOnToday, weeklyRecap } from '@/lib/recap.ts';
 import { nextRoutine, routineMinutes, sessionsThisWeek } from '@/lib/workouts.ts';
+import { tap } from '@/state/feedback';
 import { useStore } from '@/state/store';
 import { Button, Card, H1, H2, Muted, Scale, s } from '@/ui/components';
 import { DeniedNote, useReminderToggle } from '@/ui/ReminderSettings';
@@ -138,7 +139,14 @@ export default function Today() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {[10, 20, 30].map((g) => (
               <View key={g} style={{ flex: 1 }}>
-                <Button label={`+${g} g`} variant="primary" onPress={() => addProtein(g)} />
+                <Button
+                  label={`+${g} g`}
+                  variant="primary"
+                  onPress={() => {
+                    tap();
+                    addProtein(g);
+                  }}
+                />
               </View>
             ))}
           </View>
