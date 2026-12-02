@@ -2,7 +2,7 @@
 
 Three steps. Steps 1 and 2 happen in the browser; step 3 runs on your own computer (Mac, Windows or Linux — the iOS build itself runs in Expo's cloud, so no Xcode is needed).
 
-Apple's and RevenueCat's menus change from time to time; if a label below doesn't match exactly, look for the closest equivalent.
+Apple's menus change from time to time; if a label below doesn't match exactly, look for the closest equivalent.
 
 ---
 
@@ -39,7 +39,7 @@ The rest of the listing (description, keywords, screenshots, privacy answers) is
 
 ---
 
-## Step 2 — Subscriptions and RevenueCat
+## Step 2 — Subscriptions
 
 ### 2a. Paid Apps agreement (do this first)
 
@@ -47,7 +47,7 @@ App Store Connect → **Business** (Agreements, Tax, and Banking): accept the **
 
 ### 2b. Create the two subscriptions
 
-Your app → **Monetization → Subscriptions** → create a subscription group named **Steady+**, then add:
+Your app → **Monetization → Subscriptions** → create a subscription group named **Steady+** (group display name `Steady+`), then add:
 
 | | Annual | Monthly |
 | --- | --- | --- |
@@ -55,35 +55,28 @@ Your app → **Monetization → Subscriptions** → create a subscription group 
 | Product ID | `steady_plus_annual` | `steady_plus_monthly` |
 | Duration | 1 year | 1 month |
 | Price (US) | $49.99 | $9.99 |
-| Introductory offer | **Free trial, 1 week**, all territories | none |
+| Introductory offer | **Free, 1 week**, all countries | none |
 | Display name | Steady+ Annual | Steady+ Monthly |
-| Description | All Steady+ features, billed yearly | All Steady+ features, billed monthly |
+| Description (max 45 characters) | Regain alerts, plans, workouts & reports | Regain alerts, plans, workouts & reports |
 | Review screenshot | `store/review/paywall-1320x2868.png` | same |
+| Review notes | see below | see below |
 
-Product IDs must match exactly — the app and RevenueCat look for these.
+Product IDs must match exactly — the app looks for these, and IDs can't be reused once created.
 
-### 2c. In-App Purchase key for RevenueCat
+Review notes, annual: *Steady+ Annual, auto-renewing yearly subscription with a 1-week free trial. Unlocks early regain alerts, the weekly Keep Plan, all strength workouts and meal ideas, the doctor report PDF, taper insights and full history. Purchase from the paywall shown in the screenshot (after onboarding, or Settings → See Steady+). Restore Purchases is on the paywall and in Settings → Subscription.*
 
-App Store Connect → **Users and Access → Integrations → In-App Purchase** → generate a key. Download the `.p8` file (only possible once) and note the **Key ID** and the **Issuer ID** shown on that page.
+Review notes, monthly: the same, with *Steady+ Monthly, auto-renewing monthly subscription* and no free trial.
 
-### 2d. RevenueCat
+Subscriptions are handled directly by Apple's StoreKit — no In-App Purchase key, server or third-party service needed.
 
-At [app.revenuecat.com](https://app.revenuecat.com) (free to start):
+### 2c. Privacy Policy and Terms pages
 
-1. Create a project **Steady** → add an **App Store** app with the bundle ID `com.gabby.steady` → upload the `.p8` key with its Key ID and Issuer ID.
-2. **Products** → import `steady_plus_annual` and `steady_plus_monthly`.
-3. **Entitlements** → new entitlement with identifier **`steady_plus`** → attach both products.
-4. **Offerings** → the **default** offering (make sure it's *current*) → add packages: **Annual** (`$rc_annual`) → `steady_plus_annual`, **Monthly** (`$rc_monthly`) → `steady_plus_monthly`.
-5. **Project settings → API keys** → copy the **public iOS key** (starts with `appl_`).
-
-### 2e. Privacy Policy and Terms pages
-
-The pages are already published (sources in `store/legal/`), and the app links to them by default:
+The pages are already published (sources in `store/legal/`), and the app links to them by default — no build settings needed:
 
 - Privacy Policy: https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k
 - Terms of Use: https://claude.ai/artifact/3pv1Jk27XDoGTaG4fND5fD
 
-Before you use them: (1) ask Claude to fill in the highlighted [placeholders] — publisher name, contact email, address, governing law, effective date; (2) open each page → **Share** → turn on the **public link**, so anyone (and Apple) can open it. Use the Privacy URL on the App Store Connect app record. If you later move the pages to your own website, set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` (step 3b) to the new addresses.
+Before you use them: (1) ask Claude to fill in the highlighted [placeholders] — publisher name, contact email, address, governing law, effective date; (2) open each page → **Share** → turn on the **public link**, so anyone (and Apple) can open it. Use the Privacy URL on the App Store Connect app record. If you later move the pages to your own website, set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` as EAS environment variables (`npx eas-cli@latest env:create`) to the new addresses.
 
 ---
 
@@ -115,19 +108,7 @@ npx eas-cli@latest init
 
 `init` links the project to your Expo account and adds a project ID to `app.json` — commit and push that change.
 
-### 3b. Give the build your keys
-
-`.env` files aren't uploaded to Expo's build servers, so store the RevenueCat key as an EAS environment variable (replace the placeholder):
-
-```bash
-npx eas-cli@latest env:create --name EXPO_PUBLIC_REVENUECAT_IOS_KEY --value appl_YOUR_KEY --environment development --environment preview --environment production --visibility plaintext
-```
-
-The Privacy and Terms links default to the published pages; set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` the same way only if you move them.
-
-For running the dev server locally, also copy `.env.example` to `.env` and fill in the RevenueCat key.
-
-### 3c. Register your iPhone
+### 3b. Register your iPhone
 
 ```bash
 npx eas-cli@latest device:create
@@ -135,7 +116,7 @@ npx eas-cli@latest device:create
 
 Open the link it shows on your iPhone and install the profile (Settings → General → VPN & Device Management).
 
-### 3d. Build
+### 3c. Build
 
 ```bash
 npx eas-cli@latest build --profile development --platform ios
@@ -143,7 +124,7 @@ npx eas-cli@latest build --profile development --platform ios
 
 When asked, sign in with your Apple Developer account (two-factor code) and let EAS create the certificate and provisioning profile. The build takes about 10–20 minutes in the cloud.
 
-### 3e. Install and run
+### 3d. Install and run
 
 1. Open the build link from EAS on your iPhone and install Steady.
 2. First time only: iPhone **Settings → Privacy & Security → Developer Mode** → on, then restart.
@@ -153,7 +134,7 @@ When asked, sign in with your Apple Developer account (two-factor code) and let 
 npx expo start --dev-client
 ```
 
-### 3f. Sandbox tester for purchases
+### 3e. Sandbox tester for purchases
 
 App Store Connect → **Users and Access → Sandbox** → add a tester with an email address that is **not** an existing Apple ID. On the iPhone: **Settings → App Store → Sandbox Account** → sign in with it. Sandbox purchases are free, and subscriptions renew fast (a "year" lasts about an hour).
 

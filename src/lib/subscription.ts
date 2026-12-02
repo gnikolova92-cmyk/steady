@@ -1,11 +1,13 @@
 /**
- * Paywall wording and entitlement checks. Pure: works on plain objects shaped
- * like RevenueCat's packages and customer info, so it can be tested without
- * the SDK and shared with the preview mode.
+ * Paywall wording and subscription checks. Pure: works on plain objects
+ * (mapped from StoreKit products by src/state/purchases.ts), so it can be
+ * tested without the SDK and shared with the preview mode.
  */
 
-/** The entitlement configured in RevenueCat that unlocks Steady+. */
-export const ENTITLEMENT_ID = 'steady_plus';
+/** App Store subscription product IDs (App Store Connect → Subscriptions → group "Steady+"). */
+export const ANNUAL_ID = 'steady_plus_annual';
+export const MONTHLY_ID = 'steady_plus_monthly';
+export const PRODUCT_IDS = [ANNUAL_ID, MONTHLY_ID];
 
 export interface IntroPriceLike {
   price: number;
@@ -104,7 +106,7 @@ export function planOptions(packages: PackageLike[]): PlanOption[] {
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** US list prices, used in preview mode (web preview, or before the RevenueCat key is set). */
+/** US list prices, used in preview mode (web preview and Expo Go, which have no StoreKit). */
 export const PREVIEW_PACKAGES: PackageLike[] = [
   {
     identifier: '$rc_annual',
@@ -124,6 +126,17 @@ export const PREVIEW_PACKAGES: PackageLike[] = [
   },
 ];
 
-export function hasPremium(info: { entitlements: { active: Record<string, unknown> } } | null | undefined): boolean {
-  return !!info?.entitlements?.active?.[ENTITLEMENT_ID];
+/** Steady+ is on when StoreKit reports an active subscription to either product. */
+export function hasPremium(active: { productId: string; isActive: boolean }[] | null | undefined): boolean {
+  return !!active?.some((a) => a.isActive && PRODUCT_IDS.includes(a.productId));
+}
+
+/** "$4.17" for $49.99/year — the per-month figure shown under the annual plan. */
+export function monthlyEquivalent(yearPrice: number, currency: string, locale?: string): string | null {
+  if (!(yearPrice > 0)) return null;
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Math.round((yearPrice / 12) * 100) / 100);
+  } catch {
+    return null;
+  }
 }

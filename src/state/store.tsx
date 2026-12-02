@@ -16,8 +16,8 @@ interface Persisted {
   checkIns: Record<string, CheckIn>;
   taper: TaperStep[];
   /**
-   * Local premium flag. TODO: replace with RevenueCat entitlement check
-   * (`Purchases.getCustomerInfo()`) once the store products exist.
+   * Last known Steady+ status. In the iPhone app PurchasesSync keeps it in line
+   * with StoreKit; it only matters for starting offline.
    */
   premium: boolean;
   reminders: ReminderSettings;
@@ -124,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // Stable, so RevenueCat's listener isn't re-registered on every data change.
+  // Stable, so the App Store listeners aren't re-registered on every data change.
   const setPremium = useCallback((premium: boolean) => update((d) => (d.premium === premium ? d : { ...d, premium })), [update]);
 
   const store = useMemo<Store>(() => {

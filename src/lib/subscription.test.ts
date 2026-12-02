@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PREVIEW_PACKAGES, hasPremium, planOptions, savingsPercent, trialText, type PackageLike } from './subscription.ts';
+import { PREVIEW_PACKAGES, hasPremium, monthlyEquivalent, planOptions, savingsPercent, trialText, type PackageLike } from './subscription.ts';
 
 test('trial wording', () => {
   assert.equal(trialText({ price: 0, priceString: '$0', cycles: 1, periodUnit: 'WEEK', periodNumberOfUnits: 1 }), '7-day free trial');
@@ -41,8 +41,15 @@ test('localized prices pass through; missing packages are skipped', () => {
   assert.deepEqual(planOptions([]), []);
 });
 
-test('entitlement check', () => {
-  assert.equal(hasPremium({ entitlements: { active: { steady_plus: {} } } }), true);
-  assert.equal(hasPremium({ entitlements: { active: { other: {} } } }), false);
+test('active subscription check', () => {
+  assert.equal(hasPremium([{ productId: 'steady_plus_annual', isActive: true }]), true);
+  assert.equal(hasPremium([{ productId: 'steady_plus_monthly', isActive: false }]), false);
+  assert.equal(hasPremium([{ productId: 'other', isActive: true }]), false);
   assert.equal(hasPremium(null), false);
+});
+
+test('monthly equivalent of a yearly price', () => {
+  assert.equal(monthlyEquivalent(49.99, 'USD', 'en-US'), '$4.17');
+  assert.equal(monthlyEquivalent(0, 'USD', 'en-US'), null);
+  assert.equal(monthlyEquivalent(49.99, 'NOT-A-CURRENCY', 'en-US'), null);
 });

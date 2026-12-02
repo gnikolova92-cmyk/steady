@@ -1,18 +1,8 @@
 /**
  * Settings that differ per environment. EXPO_PUBLIC_* values are read at build
  * time from `.env` (local) or EAS environment variables (cloud builds); see
- * `.env.example`. RevenueCat SDK keys are public keys meant to ship in apps.
- */
-import { Platform } from 'react-native';
-
-export const REVENUECAT_API_KEY: string | undefined =
-  Platform.OS === 'ios'
-    ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY
-    : Platform.OS === 'android'
-      ? process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY
-      : undefined;
-
-/**
+ * `.env.example`.
+ *
  * Published legal pages (store/legal/*.html, hosted as claude.ai artifacts).
  * EXPO_PUBLIC_TERMS_URL / EXPO_PUBLIC_PRIVACY_URL override them, e.g. once
  * the pages move to your own website.

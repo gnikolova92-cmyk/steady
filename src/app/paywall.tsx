@@ -52,7 +52,7 @@ export default function Paywall() {
     const r = await buy(plans, selected.index);
     setBusy(null);
     if (r.status === 'purchased') {
-      // Live mode: PurchasesSync also hears this from RevenueCat; setting it here avoids a flicker.
+      // Live mode: PurchasesSync also hears this from StoreKit; setting it here avoids a flicker.
       setPremium(true);
       close();
     } else if (r.status === 'pending') {
