@@ -81,6 +81,8 @@ Expo Go still opens the app, but with Apple Health switched off (the Settings ca
 
 The iOS bundle identifier is a placeholder (`com.steady.glp1` in `app.json`) — change it to your own reverse-domain ID before the first build.
 
+**Going live:** follow [LAUNCH.md](LAUNCH.md) — App ID, subscriptions, RevenueCat and the first iPhone build, step by step.
+
 ## Payments (RevenueCat)
 
 Steady+ is sold as two auto-renewing subscriptions through RevenueCat (`react-native-purchases` v11: v12 supports only Swift Package Manager on iOS, and the Apple Health library still needs CocoaPods).
