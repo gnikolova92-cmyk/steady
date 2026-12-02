@@ -77,6 +77,8 @@ npx expo start --dev-client
 
 Expo Go still opens the app, but with Apple Health switched off (the Settings card explains why).
 
+**App icon:** iOS uses the Icon Composer bundle `assets/steady.icon` (layers `line.svg` + `zone.svg` on a green gradient, so iOS 26 can render light, dark, tinted and clear styles). Flat PNGs in `assets/images/` cover Android (adaptive foreground/background/monochrome), the web favicon and the splash logo.
+
 The iOS bundle identifier is a placeholder (`com.steady.glp1` in `app.json`) — change it to your own reverse-domain ID before the first build.
 
 ## Next steps
