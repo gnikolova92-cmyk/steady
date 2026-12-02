@@ -10,6 +10,7 @@
     "ios": {
       "icon": "./assets/steady.icon",
       "bundleIdentifier": "com.gabby.steady",
+      "buildNumber": "2",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -50,7 +51,7 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Steady reads your weight, steps and sleep from Apple Health to fill in your check-ins and show how sleep and activity affect your appetite.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "Steady only reads from Apple Health and never writes or changes your Health data.",
           "background": false
         }
       ],
