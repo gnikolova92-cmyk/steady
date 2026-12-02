@@ -76,7 +76,7 @@ The pages are already published (sources in `store/legal/`), and the app links t
 - Privacy Policy: https://claude.ai/artifact/QkDbZV3kQoyY3Ng4xq5V4k
 - Terms of Use: https://claude.ai/artifact/3pv1Jk27XDoGTaG4fND5fD
 
-Before you use them: (1) ask Claude to fill in the highlighted [placeholders] — publisher name, contact email, address, governing law, effective date; (2) open each page → **Share** → turn on the **public link**, so anyone (and Apple) can open it. Use the Privacy URL on the App Store Connect app record. If you later move the pages to your own website, set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` as EAS environment variables (`npx eas-cli@latest env:create`) to the new addresses.
+Publisher details (The Game of Trading EOOD, Sofia; support email; Bulgarian law; effective 2 December 2026) are filled in. Before you use them, open each page → **Share** → turn on the **public link**, so anyone (and Apple) can open it. Use the Privacy URL on the App Store Connect app record. If you later move the pages to your own website, set `EXPO_PUBLIC_PRIVACY_URL` / `EXPO_PUBLIC_TERMS_URL` as EAS environment variables (`npx eas-cli@latest env:create`) to the new addresses.
 
 ---
 
