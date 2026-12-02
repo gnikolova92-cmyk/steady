@@ -8,23 +8,16 @@ Apple's and RevenueCat's menus change from time to time; if a label below doesn'
 
 ## Step 1 — App ID and App Store Connect record
 
-### 1a. Choose the bundle ID
+### 1a. Bundle ID
 
-A reverse-domain ID that is yours and never changes after launch, for example `com.yourname.steady` or `com.yourcompany.steady`: lowercase letters, numbers, dots and hyphens.
-
-Put it in `app.json` in **both** places (or ask Claude to do it):
-
-```json
-"ios": { "bundleIdentifier": "com.yourname.steady" },
-"android": { "package": "com.yourname.steady" }
-```
+Steady's bundle ID is **`com.gabby.steady`** — already set in `app.json` for iOS and Android. It can't change once the app is on the App Store.
 
 ### 1b. Register the ID with HealthKit
 
 [developer.apple.com](https://developer.apple.com/account) → **Certificates, IDs & Profiles** → **Identifiers** → **+** → **App IDs** → **App**:
 
 - Description: `Steady`
-- Bundle ID: **Explicit**, your ID from 1a
+- Bundle ID: **Explicit**, `com.gabby.steady`
 - Capabilities: tick **HealthKit** (In-App Purchase is included automatically)
 
 (EAS can also register the ID during the first build, but registering it yourself makes sure HealthKit is on.)
@@ -38,7 +31,7 @@ Put it in `app.json` in **both** places (or ask Claude to do it):
 | Platform | iOS |
 | Name | `Steady: GLP-1 Maintenance` (if taken: `Steady – GLP-1 Maintenance`) |
 | Primary language | English (U.S.) |
-| Bundle ID | the one from 1a |
+| Bundle ID | `com.gabby.steady` |
 | SKU | `steady-ios-1` (any internal code) |
 | User access | Full access |
 
@@ -77,7 +70,7 @@ App Store Connect → **Users and Access → Integrations → In-App Purchase** 
 
 At [app.revenuecat.com](https://app.revenuecat.com) (free to start):
 
-1. Create a project **Steady** → add an **App Store** app with your bundle ID → upload the `.p8` key with its Key ID and Issuer ID.
+1. Create a project **Steady** → add an **App Store** app with the bundle ID `com.gabby.steady` → upload the `.p8` key with its Key ID and Issuer ID.
 2. **Products** → import `steady_plus_annual` and `steady_plus_monthly`.
 3. **Entitlements** → new entitlement with identifier **`steady_plus`** → attach both products.
 4. **Offerings** → the **default** offering (make sure it's *current*) → add packages: **Annual** (`$rc_annual`) → `steady_plus_annual`, **Monthly** (`$rc_monthly`) → `steady_plus_monthly`.

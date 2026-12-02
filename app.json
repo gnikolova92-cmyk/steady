@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/steady.icon",
-      "bundleIdentifier": "com.steady.glp1",
+      "bundleIdentifier": "com.gabby.steady",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -22,7 +22,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.steady.glp1"
+      "package": "com.gabby.steady"
     },
     "web": {
       "output": "single",
