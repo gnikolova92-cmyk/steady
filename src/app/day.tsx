@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { parseProteinInput, parseWeightInput } from '@/lib/backup.ts';
 import { addDays, parseISODate, today } from '@/lib/dates.ts';
 import { emptyCheckIn, useStore } from '@/state/store';
-import { Button, Card, H1, H2, Locked, Muted, Scale, useStyles } from '@/ui/components';
+import { Button, Card, H1, H2, Locked, Muted, Scale, SheetHandle, useStyles } from '@/ui/components';
 import { PAD, useColors } from '@/ui/theme';
 
 /** Free users can edit the same 7 days they can see in History. */
@@ -33,12 +33,15 @@ export default function EditDay() {
   }
 
   const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
+    <>
+      <SheetHandle />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
       <H1>{date === t ? 'Today' : parseISODate(date).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</H1>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={12}>
         <Text style={{ fontSize: 22, color: C.muted }}>✕</Text>
       </Pressable>
-    </View>
+      </View>
+    </>
   );
 
   const invalid = !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > t;

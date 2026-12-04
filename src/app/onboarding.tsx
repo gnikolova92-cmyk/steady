@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addDays, today } from '@/lib/dates.ts';
@@ -41,7 +41,8 @@ export default function Onboarding() {
   const C = useColors();
   const s = useStyles();
   const { setProfile, updateCheckIn } = useStore();
-  const [step, setStep] = useState(0);
+  // -1 is the welcome screen, then STEPS questions.
+  const [step, setStep] = useState(-1);
   const [status, setStatus] = useState<GlpStatus | null>(null);
   const [stopDays, setStopDays] = useState<number | null>(null);
   const [med, setMed] = useState<Medication | null>(null);
@@ -93,16 +94,40 @@ export default function Onboarding() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: PAD, paddingTop: 8 }}>
-          {Array.from({ length: STEPS }).map((_, i) => (
-            <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= step ? C.brand : C.line }} />
-          ))}
-        </View>
+        {step >= 0 && (
+          <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: PAD, paddingTop: 8 }}>
+            {Array.from({ length: STEPS }).map((_, i) => (
+              <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= step ? C.brand : C.line }} />
+            ))}
+          </View>
+        )}
         <ScrollView contentContainerStyle={{ padding: PAD, gap: 14, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          {step === -1 && (
+            <>
+              <View style={{ alignItems: 'center', gap: 10, marginTop: 12 }}>
+                <Image source={require('../../assets/images/icon.png')} style={{ width: 88, height: 88, borderRadius: 20 }} accessibilityIgnoresInvertColors />
+                <Text style={[s.h1, { textAlign: 'center' }]}>Welcome to Steady</Text>
+                <Muted style={{ textAlign: 'center', fontSize: 17 }}>Keep the weight you lost on GLP-1 — in about a minute a day.</Muted>
+              </View>
+              <Text style={[s.label, { marginTop: 10, textTransform: 'uppercase', letterSpacing: 0.8, fontSize: 13, color: C.muted }]}>How it works</Text>
+              <Card style={{ gap: 16 }}>
+                <WelcomeStep n={1} icon="📝" title="Answer 4 quick questions" body="Where you are with GLP-1, your weights and what worries you. Takes about a minute." />
+                <WelcomeStep n={2} icon="🎯" title="Get your Keep Plan" body="Your keep zone, a daily protein target and a weekly strength goal — made for you." />
+                <WelcomeStep n={3} icon="✅" title="Check in for 15 seconds a day" body="Log weight, appetite and protein. Steady spots regain early and tells you what to do." />
+              </Card>
+              <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+                <Muted style={{ fontSize: 13 }}>🔒 No account</Muted>
+                <Muted style={{ fontSize: 13 }}>· 📱 Data stays on your phone</Muted>
+                <Muted style={{ fontSize: 13 }}>· 🚫 No ads</Muted>
+              </View>
+              {restoring && <BackupCard restoreOnly />}
+            </>
+          )}
+
           {step === 0 && (
             <>
               <H1>Keep the result you worked for.</H1>
-              <Muted>Steady helps you hold your weight after GLP-1 medication. First — where are you right now?</Muted>
+              <Muted>First — where are you right now with GLP-1 medication?</Muted>
               {STATUS.map((o) => (
                 <Chip key={o.v} label={o.label} selected={status === o.v} onPress={() => setStatus(o.v)} />
               ))}
@@ -117,12 +142,6 @@ export default function Onboarding() {
                 </>
               )}
             </>
-          )}
-
-          {step === 0 && (
-            <View style={{ marginTop: 8, gap: 8 }}>
-              {restoring ? <BackupCard restoreOnly /> : <Button label="New phone? Restore from a backup" variant="ghost" onPress={() => setRestoring(true)} />}
-            </View>
           )}
 
           {step === 1 && (
@@ -187,6 +206,12 @@ export default function Onboarding() {
                 <PlanRow icon="🏋️" title="2 short strength sessions a week" body="20 minutes is enough." />
                 <PlanRow icon="📈" title="Early warnings" body="Most regain happens in months 2–6. Steady spots the trend before the scale gets away from you." />
               </Card>
+              <Text style={[s.label, { marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.8, fontSize: 13, color: C.muted }]}>What happens next</Text>
+              <Card style={{ gap: 12 }}>
+                <PlanRow icon="1️⃣" title="Your Today screen" body="Do your first 15-second check-in — your weight is already filled in." />
+                <PlanRow icon="2️⃣" title="Log protein as you eat" body="Tap +10 g, or open “What to eat” for ideas and one-tap foods." />
+                <PlanRow icon="3️⃣" title="A workout when it suits you" body="20-minute home routines in the Move tab. No gym needed." />
+              </Card>
               <Muted style={{ fontSize: 12 }}>
                 Steady is a wellness tracker, not medical advice. Follow your clinician’s plan for any medication changes.
               </Muted>
@@ -195,7 +220,12 @@ export default function Onboarding() {
         </ScrollView>
 
         <View style={{ padding: PAD, gap: 4 }}>
-          {step < STEPS - 1 ? (
+          {step === -1 ? (
+            <>
+              <Button label="Let’s start" onPress={() => setStep(0)} />
+              {!restoring && <Button label="New phone? Restore from a backup" variant="ghost" onPress={() => setRestoring(true)} />}
+            </>
+          ) : step < STEPS - 1 ? (
             <Button label="Continue" disabled={!canNext} onPress={() => setStep(step + 1)} />
           ) : (
             <>
@@ -203,10 +233,28 @@ export default function Onboarding() {
               <Button label="Continue with free version" variant="ghost" onPress={() => finish(false)} />
             </>
           )}
-          {step > 0 && step < STEPS - 1 && <Button label="Back" variant="ghost" onPress={() => setStep(step - 1)} />}
+          {step >= 0 && step < STEPS - 1 && <Button label="Back" variant="ghost" onPress={() => setStep(step - 1)} />}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+function WelcomeStep({ n, icon, title, body }: { n: number; icon: string; title: string; body: string }) {
+  const C = useColors();
+  const s = useStyles();
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }} accessible accessibilityLabel={`Step ${n}: ${title}. ${body}`}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22 }}>{icon}</Text>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[s.label, { fontSize: 16 }]}>
+          {n}. {title}
+        </Text>
+        <Muted>{body}</Muted>
+      </View>
+    </View>
   );
 }
 

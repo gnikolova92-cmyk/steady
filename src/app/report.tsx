@@ -9,7 +9,7 @@ import { parseISODate, today } from '@/lib/dates.ts';
 import { buildReport, delta } from '@/lib/report.ts';
 import { reportHtml } from '@/lib/reportHtml.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
+import { Button, Card, H1, H2, Locked, Muted, SheetHandle, useStyles } from '@/ui/components';
 import { PAD, useColors } from '@/ui/theme';
 
 const short = (d: string) => parseISODate(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -54,6 +54,7 @@ export default function DoctorReport() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <SheetHandle />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
         <H1>Doctor report</H1>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={12}>
@@ -68,6 +69,7 @@ export default function DoctorReport() {
             body="A PDF summary of your weight trend, appetite, protein and every dose change — ready to share before your appointment."
             onUnlock={() => router.push('/paywall')}
           />
+          <Button label="Close" variant="ghost" onPress={close} />
         </View>
       ) : (
         <>
@@ -129,6 +131,7 @@ export default function DoctorReport() {
               <Muted style={{ textAlign: 'center' }}>PDF export and sharing work in the phone app.</Muted>
             )}
             {error && <Text style={{ color: C.warn, textAlign: 'center' }}>{error}</Text>}
+            <Button label="Close" variant="ghost" onPress={close} />
           </View>
         </>
       )}

@@ -10,7 +10,7 @@ require('fs').mkdirSync(out, { recursive: true });
   const click = t => p.getByText(t, { exact: true }).first().click();
   const tab = t => p.getByRole('tab', { name: new RegExp(t) }).click();
   await p.goto('http://localhost:8081/');
-  await p.getByText('Keep the result you worked for.').waitFor({ timeout: 15000 });
+  await p.getByText('Welcome to Steady').waitFor({ timeout: 15000 });
   await p.evaluate(() => {
     const pad = n => String(n).padStart(2, '0');
     const iso = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };

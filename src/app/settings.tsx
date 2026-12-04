@@ -10,7 +10,7 @@ import { MEDICATION_LABEL } from '@/lib/report.ts';
 import type { GlpStatus, Medication, Profile } from '@/lib/types.ts';
 import { LEVEL_LABEL, type Level } from '@/lib/workouts.ts';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Muted, useStyles } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Muted, SheetHandle, useStyles } from '@/ui/components';
 import { BackupCard } from '@/ui/BackupCard';
 import { SubscriptionCard } from '@/ui/SubscriptionCard';
 import { HealthCard } from '@/ui/HealthCard';
@@ -45,6 +45,7 @@ export default function Settings() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <SheetHandle />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
         <H1>Settings</H1>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={12}>
@@ -107,6 +108,10 @@ export default function Settings() {
 
         <Muted style={{ fontSize: 12 }}>Steady is a wellness tracker, not medical advice. Your data stays on this device unless you export it.</Muted>
       </ScrollView>
+      <View style={{ paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 6, gap: 4, borderTopWidth: 1, borderTopColor: C.line }}>
+        <Button label="Done" onPress={close} />
+        <Muted style={{ fontSize: 12, textAlign: 'center' }}>Changes are saved automatically.</Muted>
+      </View>
     </SafeAreaView>
   );
 }

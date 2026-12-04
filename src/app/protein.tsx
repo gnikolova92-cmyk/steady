@@ -24,7 +24,7 @@ import {
 } from '@/lib/protein.ts';
 import { success, tap } from '@/state/feedback';
 import { useStore } from '@/state/store';
-import { Button, Card, Chip, H1, H2, Locked, Muted, useStyles } from '@/ui/components';
+import { Button, Card, Chip, H1, H2, Locked, Muted, SheetHandle, useStyles } from '@/ui/components';
 import { PAD, useColors } from '@/ui/theme';
 
 type Tab = 'gap' | 'foods' | 'meals';
@@ -91,6 +91,7 @@ export default function ProteinGuide() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <SheetHandle />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
         <H1>What to eat</H1>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -143,7 +144,7 @@ export default function ProteinGuide() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: PAD, gap: 12, paddingBottom: 96 }}>
+      <ScrollView contentContainerStyle={{ padding: PAD, gap: 12, paddingBottom: 72 }}>
         {tab === 'gap' && (
           <>
             {remaining > 0 ? (
@@ -246,8 +247,12 @@ export default function ProteinGuide() {
         <Muted style={{ fontSize: 12 }}>Protein amounts are typical values and vary by brand — check the label for exact numbers.</Muted>
       </ScrollView>
 
+      <View style={{ paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.bg }}>
+        <Button label={eaten >= target ? '🎉 Done — back to Today' : eaten > 0 ? 'Done — back to Today' : 'Back to Today'} onPress={close} />
+      </View>
+
       {toast && (
-        <View style={{ position: 'absolute', bottom: 32, left: PAD, right: PAD, alignItems: 'center' }} pointerEvents="box-none">
+        <View style={{ position: 'absolute', bottom: 96, left: PAD, right: PAD, alignItems: 'center' }} pointerEvents="box-none">
           <View
             accessibilityLiveRegion="polite"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.ink, paddingLeft: 18, paddingRight: toast.undo ? 8 : 18, paddingVertical: 8, borderRadius: 999 }}>

@@ -7,10 +7,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { today } from '@/lib/dates.ts';
 import { weeklyPlan } from '@/lib/insights.ts';
 import { initialPlayer, playerReducer, progress, secondsLeft, type PlayerAction, type PlayerState } from '@/lib/player.ts';
-import { buildSteps, exercise, itemLabel, routine, sessionsThisWeek } from '@/lib/workouts.ts';
+import { buildSteps, exercise, itemLabel, routine, routineMinutes, sessionsThisWeek } from '@/lib/workouts.ts';
 import { success, useChime } from '@/state/feedback';
 import { useStore } from '@/state/store';
-import { Button, H1, Locked, Muted, useStyles } from '@/ui/components';
+import { Button, Card, H1, Locked, Muted, useStyles } from '@/ui/components';
 import { ExerciseFigure } from '@/ui/ExerciseFigure';
 import { PAD, useColors } from '@/ui/theme';
 
@@ -28,18 +28,19 @@ export default function WorkoutPlayer() {
   );
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [showTip, setShowTip] = useState(false);
+  const [started, setStarted] = useState(false);
   const logged = useRef(false);
   const soundOn = profile?.workoutSound !== false;
   const chime = useChime(soundOn);
 
   // The screen stays on for the whole workout (phone app only; browsers handle this themselves).
   useEffect(() => {
-    if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+    if (!started || (Platform.OS !== 'ios' && Platform.OS !== 'android')) return;
     activateKeepAwakeAsync('workout').catch(() => {});
     return () => {
       deactivateKeepAwake('workout').catch(() => {});
     };
-  }, []);
+  }, [started]);
 
   // A rest or hold that ran out on its own: chime + buzz so people can look away from the phone.
   useEffect(() => {
@@ -97,6 +98,40 @@ export default function WorkoutPlayer() {
         </View>
         <View style={{ padding: PAD }}>
           <Button label="Done" onPress={close} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!started) {
+    const thisWeek = sessionsThisWeek(workoutLog, today()).length;
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+        <ScrollView contentContainerStyle={{ padding: PAD, gap: 14 }}>
+          <Text style={{ fontSize: 52, marginTop: 8 }}>💪</Text>
+          <H1>{r.name}</H1>
+          <Muted style={{ fontSize: 16 }}>
+            About {routineMinutes(r)} min · {r.items.length} exercises · {r.rounds} {r.rounds === 1 ? 'round' : 'rounds'}
+          </Muted>
+          <Muted>{r.description}</Muted>
+          <Card style={{ gap: 4 }}>
+            {r.items.map((it, i) => (
+              <View key={`${it.ex}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <ExerciseFigure ex={exercise(it.ex)} size={56} animate={false} />
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>{exercise(it.ex).name}</Text>
+                  <Muted style={{ fontSize: 13 }}>{itemLabel(it)}</Muted>
+                </View>
+              </View>
+            ))}
+          </Card>
+          <Muted style={{ fontSize: 14 }}>
+            {thisWeek >= target ? `You’ve already done ${thisWeek} of ${target} sessions this week — this one’s a bonus.` : `This week: ${thisWeek} of ${target} sessions done.`} Each exercise shows how to do it, with easier and harder options. The screen stays on while you train.
+          </Muted>
+        </ScrollView>
+        <View style={{ paddingHorizontal: PAD, paddingTop: 10, paddingBottom: 6, gap: 4, borderTopWidth: 1, borderTopColor: C.line }}>
+          <Button label="Let’s go" onPress={() => setStarted(true)} />
+          <Button label="I’ll do it later" variant="ghost" onPress={close} />
         </View>
       </SafeAreaView>
     );

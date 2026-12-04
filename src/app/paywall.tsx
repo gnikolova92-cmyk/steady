@@ -7,7 +7,7 @@ import { PRIVACY_URL, TERMS_URL } from '@/config';
 import { planOptions, type PlanId } from '@/lib/subscription.ts';
 import { buy, loadPlans, purchaseMode, restore, type LoadedPlans } from '@/state/purchases';
 import { useStore } from '@/state/store';
-import { Button, H1, Muted, useStyles } from '@/ui/components';
+import { Button, H1, Muted, SheetHandle, useStyles } from '@/ui/components';
 import { PAD, useColors } from '@/ui/theme';
 
 const BENEFITS = [
@@ -78,6 +78,7 @@ export default function Paywall() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <SheetHandle />
       <View style={{ alignItems: 'flex-end', paddingHorizontal: PAD }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={12}>
           <Text style={{ fontSize: 22, color: C.muted }}>✕</Text>
@@ -143,6 +144,7 @@ export default function Paywall() {
         {message && <Text style={{ color: message.tone === 'error' ? C.warn : C.brand, fontSize: 14, textAlign: 'center' }}>{message.text}</Text>}
         <Button label={busy === 'buy' ? 'Opening the App Store…' : (selected?.cta ?? 'Subscribe')} onPress={purchase} disabled={!selected || busy != null} />
         {selected && <Muted style={{ fontSize: 12, textAlign: 'center', lineHeight: 17 }}>{selected.legal}</Muted>}
+        <Button label="Maybe later" variant="ghost" onPress={close} disabled={busy === 'buy'} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18, paddingTop: 2 }}>
           <LinkText label={busy === 'restore' ? 'Restoring…' : 'Restore purchases'} onPress={restorePurchases} disabled={busy != null} />
           <LinkText label="Terms" onPress={() => Linking.openURL(TERMS_URL)} />

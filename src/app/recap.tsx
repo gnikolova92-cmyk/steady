@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { today } from '@/lib/dates.ts';
 import { weeklyRecap } from '@/lib/recap.ts';
 import { useStore } from '@/state/store';
-import { Button, H1, Muted, useStyles } from '@/ui/components';
+import { Button, H1, Muted, SheetHandle, useStyles } from '@/ui/components';
 import { CARD_H, CARD_W, RecapShareCard } from '@/ui/RecapShareCard';
 import { PAD, useColors } from '@/ui/theme';
 
@@ -50,6 +50,7 @@ export default function RecapScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <SheetHandle />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: PAD, paddingTop: 4 }}>
         <H1>Your week</H1>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} hitSlop={12}>
@@ -59,7 +60,7 @@ export default function RecapScreen() {
       {!recap ? (
         <View style={{ padding: PAD, gap: 12 }}>
           <Muted>Your first weekly recap appears after a week with check-ins. Recaps cover Monday to Sunday.</Muted>
-          <Button label="Back" variant="ghost" onPress={close} />
+          <Button label="Back to Today" variant="ghost" onPress={close} />
         </View>
       ) : (
         <>
@@ -91,6 +92,7 @@ export default function RecapScreen() {
               <Muted style={{ textAlign: 'center' }}>Sharing the image works in the phone app.</Muted>
             )}
             {error && <Text style={{ color: C.warn, textAlign: 'center' }}>{error}</Text>}
+            <Button label="Back to Today" variant="ghost" onPress={close} />
           </View>
         </>
       )}

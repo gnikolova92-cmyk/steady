@@ -9,6 +9,12 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[s.card, style]}>{children}</View>;
 }
 
+/** Grab bar at the top of a pop-up sheet: hints it can be swiped down to close. */
+export function SheetHandle() {
+  const C = useColors();
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: 8, marginBottom: 4 }} />;
+}
+
 export function H1({ children }: { children: ReactNode }) {
   const s = useStyles();
   return <Text style={s.h1}>{children}</Text>;
