@@ -65,6 +65,37 @@ export const CATEGORY_LABEL: Record<FoodCategory, string> = {
   snack: 'Snacks',
 };
 
+export const CATEGORY_EMOJI: Record<FoodCategory, string> = {
+  dairy: '🥛',
+  eggs: '🥚',
+  meat: '🍗',
+  fish: '🐟',
+  plant: '🌱',
+  snack: '🥜',
+};
+
+/** Picture for each food in the guide (closest emoji where none is exact). */
+export const FOOD_EMOJI: Record<string, string> = {
+  greek_yogurt: '🥣', skyr: '🥄', cottage: '🫙', milk: '🥛', kefir: '🥛', cheddar: '🧀', string_cheese: '🧀', whey: '🥤',
+  eggs: '🥚', egg_whites: '🍳',
+  chicken: '🍗', beef: '🥩', pork: '🍖', turkey_slices: '🥪',
+  tuna: '🐟', salmon: '🍣', cod: '🐟', shrimp: '🍤',
+  tofu: '🍱', tempeh: '🍘', edamame: '🫛', lentils: '🍲', chickpeas: '🧆', black_beans: '🫘', quinoa: '🌾', oats: '🥣', bread: '🍞',
+  jerky: '🥓', protein_bar: '🍫', pumpkin_seeds: '🎃', almonds: '🌰', peanut_butter: '🥜',
+};
+
+export const MEAL_EMOJI: Record<string, string> = {
+  yogurt_bowl: '🍓', egg_scramble: '🍳', protein_oats: '🥣', cottage_toast: '🍞', skyr_smoothie: '🥤',
+  chicken_quinoa: '🥗', tuna_wrap: '🌯', tofu_stirfry: '🥢', egg_chickpea_salad: '🥗',
+  salmon_traybake: '🐟', beef_chili: '🌶️', shrimp_tacos: '🌮', tempeh_curry: '🍛', chicken_tray: '🍗',
+  shake: '🥤', jerky_cheese: '🧀', cottage_berries: '🫐', edamame_snack: '🫛', boiled_eggs: '🥚', apple_pb: '🍎',
+};
+
+export const SLOT_EMOJI: Record<MealSlot, string> = { breakfast: '🌅', lunch: '☀️', dinner: '🌙', snack: '🍿' };
+
+export const foodEmoji = (id: string) => FOOD_EMOJI[id] ?? '🍽️';
+export const mealEmoji = (id: string) => MEAL_EMOJI[id] ?? '🍽️';
+
 const FOOD_BY_ID = new Map(FOODS.map((f) => [f.id, f]));
 
 export function food(id: string): Food {

@@ -10,7 +10,7 @@
     "ios": {
       "icon": "./assets/steady.icon",
       "bundleIdentifier": "com.gabby.steady",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "config": {
         "usesNonExemptEncryption": false
       },

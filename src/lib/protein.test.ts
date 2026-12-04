@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FOODS, MEALS, dayPlan, fillGap, food, isVegetarian, mealProtein } from './protein.ts';
+import { FOODS, FOOD_EMOJI, MEALS, MEAL_EMOJI, dayPlan, fillGap, food, isVegetarian, mealProtein } from './protein.ts';
 
 test('every meal references known foods and has protein', () => {
   for (const m of MEALS) {
@@ -65,4 +65,9 @@ test('dayPlan vegetarian and variants', () => {
   const a = dayPlan(90, { variant: 0 })!;
   const b = dayPlan(90, { variant: 1 })!;
   assert.notDeepEqual(a.meals.map((m) => m.id), b.meals.map((m) => m.id));
+});
+
+test('every food and meal has a picture', () => {
+  for (const f of FOODS) assert.ok(FOOD_EMOJI[f.id], `missing emoji for food ${f.id}`);
+  for (const m of MEALS) assert.ok(MEAL_EMOJI[m.id], `missing emoji for meal ${m.id}`);
 });

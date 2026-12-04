@@ -49,7 +49,8 @@ export default function Onboarding() {
   const [start, setStart] = useState('');
   const [current, setCurrent] = useState('');
   const [goal, setGoal] = useState('');
-  const [fear, setFear] = useState<Fear | null>(null);
+  const [fears, setFears] = useState<Fear[]>([]);
+  const toggleFear = (f: Fear) => setFears((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
   const [restoring, setRestoring] = useState(false);
 
   const num = (t: string) => {
@@ -62,7 +63,7 @@ export default function Onboarding() {
     status != null && (status !== 'stopped' || stopDays != null),
     med != null,
     weightsOk,
-    fear != null,
+    fears.length > 0,
     true,
   ][step];
 
@@ -78,7 +79,8 @@ export default function Onboarding() {
       currentWeight: num(current)!,
       goalWeight: goalW,
       unit,
-      fear: fear!,
+      fear: fears[0],
+      fears,
       proteinTarget: suggestedProtein(goalW, unit),
       createdAt: d,
     }, openPaywall);
@@ -169,8 +171,9 @@ export default function Onboarding() {
           {step === 3 && (
             <>
               <H1>What worries you most?</H1>
+              <Muted>Choose all that apply.</Muted>
               {FEARS.map((o) => (
-                <Chip key={o.v} label={o.label} selected={fear === o.v} onPress={() => setFear(o.v)} />
+                <Chip key={o.v} multi label={o.label} selected={fears.includes(o.v)} onPress={() => toggleFear(o.v)} />
               ))}
             </>
           )}

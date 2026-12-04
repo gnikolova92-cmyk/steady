@@ -133,3 +133,12 @@ test('input parsing', () => {
   assert.equal(parseDateInput('2026-02-30', '2026-12-01'), null, 'not a real date');
   assert.equal(parseDateInput('30/11/2026', '2026-12-01'), null);
 });
+
+test('backups keep several worries and reject unknown ones', () => {
+  const r = parseBackup(makeBackup({ ...data, profile: { ...profile, fears: ['regain', 'muscle'] } }, NOW));
+  assert.ok(r.ok);
+  assert.deepEqual(r.data.profile?.fears, ['regain', 'muscle']);
+  const bad = JSON.parse(makeBackup(data, NOW));
+  bad.data.profile.fears = ['regain', 'boredom'];
+  assert.equal(parseBackup(JSON.stringify(bad)).ok, false);
+});

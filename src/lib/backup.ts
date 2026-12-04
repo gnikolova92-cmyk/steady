@@ -56,13 +56,16 @@ const num = (v: unknown, min: number, max: number) => typeof v === 'number' && N
 const optScale = (v: unknown) => v === null || v === undefined || (Number.isInteger(v) && num(v, 1, 5));
 const oneOf = <T extends string>(v: unknown, xs: readonly T[]): v is T => typeof v === 'string' && (xs as readonly string[]).includes(v);
 
+const FEARS = ['regain', 'food_noise', 'muscle', 'cravings'] as const;
+
 function validProfile(p: unknown): p is Profile {
   if (!isObj(p)) return false;
   return (
     oneOf(p.status, ['on', 'tapering', 'stopped'] as const) &&
     oneOf(p.medication, ['semaglutide', 'tirzepatide', 'liraglutide', 'oral', 'other'] as const) &&
     oneOf(p.unit, ['kg', 'lb'] as const) &&
-    oneOf(p.fear, ['regain', 'food_noise', 'muscle', 'cravings'] as const) &&
+    oneOf(p.fear, FEARS) &&
+    (p.fears === undefined || (Array.isArray(p.fears) && p.fears.length > 0 && p.fears.every((f) => oneOf(f, FEARS)))) &&
     num(p.startWeight, 20, 700) &&
     num(p.currentWeight, 20, 700) &&
     num(p.goalWeight, 20, 700) &&

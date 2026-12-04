@@ -12,7 +12,10 @@ export interface Profile {
   currentWeight: number;
   goalWeight: number;
   unit: WeightUnit;
+  /** First worry picked; kept so older versions and backups still read it. */
   fear: Fear;
+  /** Every worry picked in onboarding (several allowed). */
+  fears?: Fear[];
   /** Daily protein target in grams */
   proteinTarget: number;
   /** Show only vegetarian foods and meals in the protein guide */

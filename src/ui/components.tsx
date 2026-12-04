@@ -53,20 +53,37 @@ export function Button({
   );
 }
 
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+/** Selectable pill. `multi` shows a checkbox and reads as a checkbox to VoiceOver. */
+export function Chip({ label, selected, onPress, multi }: { label: string; selected: boolean; onPress: () => void; multi?: boolean }) {
   const C = useColors();
   const s = useStyles();
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      aria-pressed={selected}
+      accessibilityRole={multi ? 'checkbox' : 'button'}
+      accessibilityState={multi ? { checked: selected } : { selected }}
+      aria-checked={multi ? selected : undefined}
+      aria-pressed={multi ? undefined : selected}
       onPress={() => {
         tap();
         onPress();
       }}
-      style={[s.chip, selected && s.chipOn]}>
-      <Text style={[s.chipText, selected && { color: C.onBrand }]}>{label}</Text>
+      style={[s.chip, selected && s.chipOn, multi && { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }]}>
+      <Text style={[s.chipText, selected && { color: C.onBrand }, multi && { flex: 1 }]}>{label}</Text>
+      {multi && (
+        <View
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 7,
+            borderWidth: 2,
+            borderColor: selected ? C.onBrand : C.muted,
+            backgroundColor: selected ? C.onBrand : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          {selected && <Text style={{ color: C.brand, fontWeight: '900', fontSize: 14, lineHeight: 16 }}>✓</Text>}
+        </View>
+      )}
     </Pressable>
   );
 }
