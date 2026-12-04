@@ -15,6 +15,7 @@ const slides = [
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1320, height: 2868 }, deviceScaleFactor: 1 });
   for (const [name, title, sub] of slides) {
+    if (process.env.ONLY && process.env.ONLY !== name) continue;
     const img = 'data:image/png;base64,' + fs.readFileSync(`${RAW}/${name}.png`).toString('base64');
     await p.setContent(`<!doctype html><html><head><style>
       html,body{margin:0;width:1320px;height:2868px;overflow:hidden}

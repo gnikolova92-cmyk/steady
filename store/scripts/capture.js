@@ -1,6 +1,8 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const out = process.argv[2] || path.join(__dirname, '../screenshots/raw');
+// ONLY=3-protein node store/scripts/capture.js  → retake just that screen
+const only = process.env.ONLY;
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch();
@@ -49,19 +51,20 @@ require('fs').mkdirSync(out, { recursive: true });
       healthSync: { enabled: false },
     }));
   });
-  const shot = async (name) => { await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${name}.png` }); console.log('captured', name); };
+  const shot = async (name) => { if (only && only !== name) return; await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${name}.png` }); console.log('captured', name); };
   await p.goto('http://localhost:8081/'); await p.getByText('15-second check-in').waitFor();
   await shot('2-today');
   await tab('Progress'); await click('30d'); await shot('1-progress');
-  await tab('Today'); await p.getByText(/What to eat for \d+ g more/).click(); await p.getByText(/Close today’s \d+ g gap/).waitFor(); await shot('3-protein');
-  await p.getByLabel('Close').last().click();
+  await tab('Today'); await p.getByText(/What to eat for \d+ g more/).click(); await p.getByText(/close your \d+ g gap/).waitFor();
+  await p.getByText('Foods', { exact: true }).last().click(); await click('Greek yogurt, plain'); await p.waitForTimeout(4000); await shot('3-protein');
+  await p.getByText(/back to Today/).last().click();
   await tab('Plan'); await p.getByText('This week', { exact: true }).waitFor(); await shot('6-plan');
   await click('Open doctor report'); await p.getByText('Weekly averages').waitFor();
   // The web build shows a note where the iPhone app has its "Share PDF" button; hide it for the screenshot.
   await p.evaluate(() => { for (const el of document.querySelectorAll('div')) if (el.childElementCount === 0 && el.textContent === 'PDF export and sharing work in the phone app.') el.style.visibility = 'hidden'; });
   await shot('5-report');
-  await p.getByLabel('Close').last().click();
-  await tab('Move'); await click('Start workout'); await p.getByText('Exercise 1 of 5').waitFor();
+  await p.getByText('Close', { exact: true }).last().click();
+  await tab('Move'); await click('Start workout'); await click('Let’s go'); await p.getByText('Exercise 1 of 5').waitFor();
   await p.waitForTimeout(1500); await shot('4-workout');
   console.log('ERRORS:', JSON.stringify(errs));
   await b.close();
